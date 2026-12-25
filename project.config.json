@@ -1,0 +1,10 @@
+{
+  "description": "点灯英语。用微信开发者工具打开这个目录。",
+  "miniprogramRoot": "wechat/",
+  "compileType": "miniprogram",
+  "appid": "wx017145ba05c4e009",
+  "projectname": "diandeng-english",
+  "libVersion": "3.5.0",
+  "setting": { "es6": true, "enhance": true, "postcss": true, "minified": true, "urlCheck": true, "uglifyFileName": false },
+  "packOptions": { "ignore": [], "include": [] }
+}

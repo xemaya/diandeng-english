@@ -1,0 +1,8 @@
+<view class="page">
+  <view class="stack">
+    <view class="seat {{me.photo}}"><view class="pop" wx:if="{{up}}" bindtap="hop"><view class="pal {{hop}}"><image wx:if="{{me.photo}}" class="p-p" src="{{me.src}}" mode="aspectFill" /><image wx:if="{{!me.photo}}" class="p-b" src="{{me.part}}-b.svg" /><view wx:if="{{!me.photo}}" class="p-h"><image src="{{me.part}}-h.svg" /><image class="p-e" src="{{me.part}}-e.svg" /><image class="p-z" src="{{me.part}}-z.svg" /></view></view></view></view>
+    <view class="count" wx:if="{{n}}"><view class="n">{{n}}</view>道错题</view>
+    <view class="count none" wx:else>今天没有错题</view>
+  </view>
+  <view class="dock" wx:if="{{n}}"><view class="big sun" hover-class="down" aria-role="button" bindtap="start">开始</view></view>
+</view>

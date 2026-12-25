@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="112" viewBox="0 0 104 112"><g fill="#3A1526"><path d="M22 52C16 22 34 8 52 8s36 14 30 46c-1 10 2 16 6 22-12 4-22 0-24-4H40c-4 5-14 8-24 4 5-6 7-14 6-24z"/></g>
+      <path d="M8 112c0-22 14-30 31-33h26c17 3 31 11 31 33z" fill="#FFE08A"/><path d="M65 79c17 3 31 11 31 33H74c2-14-2-25-9-33z" fill="#EFC45A"/>
+      <path d="M41 66h22v14c-4 8-18 8-22 0z" fill="#E39C78"/><path d="M30 42c0-17 10-25 22-25s22 8 22 25-10 31-22 31-22-14-22-31z" fill="#F6BE9A"/>
+      <g fill="#3A1526"><path d="M30 40c2-14 12-20 24-20 10 0 17 7 18 20-9-1-17-5-22-12-4 7-11 11-20 12z"/></g><ellipse cx="37.5" cy="55" rx="4.4" ry="3" fill="#F2876C" opacity=".5"/><ellipse cx="66.500" cy="55" rx="4.4" ry="3" fill="#F2876C" opacity=".5"/><circle cx="43" cy="47" r="3.2" fill="#2B1320"/><circle cx="44.1" cy="45.9" r="1.100" fill="#fff"/><circle cx="61" cy="47" r="3.2" fill="#2B1320"/><circle cx="62.1" cy="45.9" r="1.100" fill="#fff"/>
+      <path class="smile" d="M45 58c4 4 10 4 14 0" fill="none" stroke="#8C3A2E" stroke-width="2.6" stroke-linecap="round"/></svg>

@@ -1,0 +1,31 @@
+<view class="page" style="padding-top:{{under}}px">
+  <view class="hero" aria-role="button" aria-label="换形象" bindtap="edit">
+    <view class="ava" style="background:{{me.bg}}"><image src="{{me.src}}" mode="aspectFill" /></view>
+    <view class="pen"><image src="/images/edit.svg" /></view>
+  </view>
+  <view class="h1" wx:if="{{user}}" bindtap="edit">{{user.name || '新同学'}}</view>
+  <view class="big wx" wx:else hover-class="down" aria-role="button" bindtap="login">微信登录</view>
+
+  <view class="nums"><view wx:for="{{nums}}" wx:key="t"><view class="n">{{item.n}}</view><view>{{item.t}}</view></view></view>
+
+  <view class="sets">
+    <view class="set" bindtap="sound" aria-role="switch" aria-checked="{{!mute}}">声音<view class="sw {{mute ? '' : 'on'}}"></view></view>
+    <view class="set" bindtap="clear">{{sure ? '再点一次，清空后找不回来' : '清空学习记录'}}</view>
+    <view class="set" wx:if="{{user}}" bindtap="out">退出登录</view>
+  </view>
+
+  <view class="sheet" wx:if="{{sheet}}">
+    <view class="shade" bindtap="shut" catchtouchmove="none"></view>
+    <view class="card-up">
+      <view class="grab" bindtap="shut"></view>
+      <view class="faces">
+        <view wx:for="{{faces}}" wx:key="id" class="f {{sheet.id == item.id ? 'on' : ''}}" style="background:{{item.bg}}" aria-role="button" aria-label="{{item.name}}" data-id="{{item.id}}" bindtap="choose"><image src="{{item.src}}" /></view>
+      </view>
+      <block wx:if="{{user}}">
+        <button class="own {{sheet.photo ? 'on' : ''}}" open-type="chooseAvatar" bindchooseavatar="pick"><image wx:if="{{sheet.photo}}" src="{{sheet.photo}}" mode="aspectFill" />用微信头像</button>
+        <input class="nick" type="nickname" maxlength="10" placeholder="名字" value="{{sheet.name}}" bindinput="name" bindblur="name" />
+      </block>
+      <view class="big" hover-class="down" aria-role="button" bindtap="done">完成</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>点灯英语</title>
+<meta name="claude:search" content="初中英语语法课的主界面原型，按微信小程序和触屏手机设计。选课是一列彩色的课程条，20 节课里前 5 节能上：时态、被动语态、情态动词、非谓语动词、主谓一致，其余 15 节列在开发中。底部三个入口：上课、复习错题、我的，带模拟的微信登录、头像名字和学习记录。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E4F55">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/lesson.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="app">
+<div id="app">
+  <main id="page"></main>
+  <div id="dock"></div>
+  <nav id="tabs" aria-label="主要入口">
+    <button data-tab="learn"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 7c-3-2.500-7-3-11-2.500v17c4-.5 8 0 11 2.500 3-2.500 7-3 11-2.500v-17C21 4 17 4.500 14 7z"/><path class="line" d="M14 7v17"/></svg>上课</button>
+    <button data-tab="review"><svg viewBox="0 0 28 28" aria-hidden="true"><path class="line" d="M23.500 14A9.500 9.500 0 1 1 20 6.700"/><path class="line" d="M21 2.500v5h-5"/></svg>复习<i id="due" hidden></i></button>
+    <button data-tab="me"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="9" r="5"/><path d="M4 24.500c0-5.500 4.500-8 10-8s10 2.500 10 8z"/></svg>我的</button>
+  </nav>
+</div>
+<div id="lesson">
+  <header id="top">
+    <button id="home" aria-label="退出"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 6l16 16M22 6L6 22"/></svg></button>
+    <div id="prog" role="progressbar" aria-label="进度" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  </header>
+  <button id="tutor" aria-label="老师，点一下再听一遍"><span id="who"></span><span id="cap" aria-live="polite"></span></button>
+  <main id="stage"></main>
+  <div id="foot" aria-live="polite"></div>
+</div>
+<div id="sheet" hidden></div>
+<script src="js/catalog.js"></script>
+<script src="js/store.js"></script>
+<script src="js/art.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/play.js"></script>
+<script src="js/basic.js"></script>
+<script src="js/lessons/tense.js"></script>
+<script src="js/lessons/passive.js"></script>
+<script src="js/lessons/modal.js"></script>
+<script src="js/lessons/verbals.js"></script>
+<script src="js/lessons/agree.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

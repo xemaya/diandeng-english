@@ -1,0 +1,123 @@
+<template name="rich"><text class="rich"><text wx:for="{{s}}" wx:key="index" class="{{item.c}}">{{item.t}}</text></text></template>
+
+<view class="lesson {{mode}} {{ask}}" style="--wall:{{wall}};--wall2:{{wall2}};--bar:{{bar}}px;--capw:{{capw}}px;--safe:{{safe}}px">
+  <view class="top" wx:if="{{mode != 'cover'}}">
+    <view class="quit" aria-role="button" aria-label="退出" bindtap="quit"><image src="/images/x.svg" /></view>
+    <view class="prog {{part}}"><view style="width:{{prog}}%"></view></view>
+  </view>
+  <view class="tutor" wx:if="{{mode == 'lesson'}}" aria-role="button" aria-label="再听一遍" bindtap="replay">
+    <view class="who"><image src="/images/teacher{{sp == 't' ? '-talk' : ''}}.svg" mode="widthFix" /><view class="mouth" wx:if="{{sp == 't'}}"></view></view>
+    <view class="cap"><template is="rich" data="{{s: cap}}" /></view>
+  </view>
+
+  <scroll-view class="stage" scroll-y enhanced show-scrollbar="{{false}}" scroll-top="{{top}}" bindtap="skip">
+    <view class="scene in{{v.n % 2}} {{v.ask || ''}}" style="padding-bottom:{{pad > 118 ? pad : 118}}px">
+      <view class="back" wx:if="{{v.h1}}" aria-role="button" aria-label="返回" catchtap="quit"><image src="/images/back.svg" /></view>
+      <view class="h1" wx:if="{{v.h1}}">{{v.h1}}</view>
+      <view class="h2" wx:if="{{v.h2}}">{{v.h2}}</view>
+
+      <view class="score" wx:if="{{v.score}}"><view class="ava" style="background:{{v.me.bg}}"><image src="{{v.me.src}}" mode="aspectFill" /></view><view><view class="s-n">{{v.score}}</view>答对</view></view>
+
+      <view class="pts {{v.small || ''}}" wx:if="{{v.pts}}">
+        <view wx:for="{{v.pts}}" wx:key="k" class="pt {{item.ask}}" hover-class="{{v.tap ? 'dim' : ''}}" data-e="point" data-i="{{index}}" catchtap="ev">
+          <text class="pt-n">{{item.name}}</text>
+          <view class="pt-b" wx:if="{{item.w >= 0}}"><view style="width:{{item.w}}%"></view></view>
+        </view>
+      </view>
+
+      <view class="three" wx:if="{{v.three}}">
+        <view wx:for="{{v.three}}" wx:key="c" class="{{item.c}}"><view class="b">{{item.a}}</view><view>{{item.z}}</view></view>
+      </view>
+
+      <view class="tom" wx:if="{{v.tom}}" data-mode="{{v.tom}}">
+        <image class="layer" src="/images/tom-dark.svg" />
+        <image class="layer room" src="/images/tom-lit.svg" />
+        <view class="glass"><image class="cloth l" src="/images/tom-cloth.svg" /><image class="cloth r" src="/images/tom-cloth.svg" /></view>
+        <image class="layer" src="/images/tom-frame.svg" />
+        <image class="layer phone" src="/images/tom-phone.svg" />
+      </view>
+      <view class="sent" wx:if="{{v.sent}}"><view class="en"><template is="rich" data="{{s: v.sent.s}}" /></view><view class="z">{{v.sent.z}}</view></view>
+      <view wx:if="{{v.dial}}">
+        <view class="dial {{v.dial.cls}}" style="--p:{{v.dial.p}}" catchtap="none" catchtouchstart="ds" catchtouchmove="dm" catchtouchend="de" catchtouchcancel="de">
+          <view class="fill"></view><view class="dot" wx:for="{{4}}" wx:key="*this" style="--i:{{index}}"></view>
+          <view class="knob"><image src="/images/knob.svg" /></view>
+        </view>
+        <view class="ends"><text>不可能</text><text>一定</text></view>
+      </view>
+      <view class="fills" wx:if="{{v.fills}}">
+        <view class="fl" wx:for="{{v.fills}}" wx:key="a"><text class="b">{{item.a}}</text><view class="tube"><view style="width:{{item.w}}%"></view></view><text>{{item.z}}</text></view>
+      </view>
+
+      <view class="talk {{v.hush ? 'off' : ''}}" wx:if="{{v.talk}}">
+        <view class="pic"><image src="/images/boy{{sp == 's' ? '-talk' : ''}}.svg" mode="widthFix" /><view class="mouth" wx:if="{{sp == 's'}}"></view></view>
+        <view class="say en"><template is="rich" data="{{s: v.talk}}" /></view>
+      </view>
+      <view class="prop {{v.go ? 'go' : ''}}" wx:if="{{v.pic || v.aside}}"><image wx:if="{{v.pic}}" src="/images/{{v.pic}}.svg" mode="widthFix" /><view class="aside" wx:else>{{v.aside}}</view></view>
+
+      <view class="panes" wx:if="{{v.panes}}">
+        <view class="pane" wx:for="{{v.panes}}" wx:key="index"><view class="en"><template is="rich" data="{{s: item.s}}" /></view><view class="z" wx:if="{{item.z || item.gap}}">{{item.z}}</view></view>
+      </view>
+      <view class="chip pop" wx:if="{{v.chip}}">{{v.chip}}</view>
+
+      <view class="rows {{v.full ? 'full' : ''}}" wx:if="{{v.rows}}">
+        <view class="row" wx:for="{{v.rows}}" wx:key="a"><text class="b">{{item.a}}</text><text class="z">{{item.z}}</text><view class="e" wx:if="{{item.e}}">{{item.e}}</view></view>
+      </view>
+
+      <view class="deck" wx:if="{{v.card || v.done}}">
+        <view class="under" wx:if="{{v.more}}"></view>
+        <view class="flick {{v.card.cls}}" wx:if="{{v.card}}" style="{{v.card.css}}" data-e="card" catchtap="none" catchtouchstart="ts" catchtouchmove="tm" catchtouchend="te" catchtouchcancel="te">
+          <view class="en"><template is="rich" data="{{s: v.card.s}}" /></view><view class="z" wx:if="{{v.card.z}}">{{v.card.z}}</view>
+        </view>
+        <view class="done en pop" wx:if="{{v.done}}"><template is="rich" data="{{s: v.done}}" /></view>
+      </view>
+      <view class="sides" wx:if="{{v.sides}}">
+        <view wx:for="{{v.sides}}" wx:key="index" class="side {{item.hot ? 'hot' : ''}}" aria-role="button" data-e="side" data-i="{{index}}" catchtap="ev">
+          <text class="arrow">{{index ? '→' : '←'}}</text><view class="b"><template is="rich" data="{{s: item.a}}" /></view><view>{{item.z}}</view>
+        </view>
+      </view>
+
+      <view class="blind" wx:if="{{v.blind}}">
+        <view class="inside"><view class="en"><template is="rich" data="{{s: v.blind.s}}" /></view><view class="b">{{v.blind.a}}</view><view>{{v.blind.z}}</view></view>
+        <view class="shut {{v.blind.cls}}" style="{{v.blind.css}}" aria-role="button" data-e="shut" catchtap="none" catchtouchstart="ts" catchtouchmove="tm" catchtouchend="te" catchtouchcancel="te"><text class="name">{{v.blind.name}}</text><text class="pull">往上拉</text></view>
+      </view>
+
+      <view class="mach" wx:if="{{v.mach}}">
+        <view class="tiles">
+          <view wx:for="{{v.tiles}}" wx:key="id" class="tile t-{{item.k}} {{item.tap ? 'tap call' : ''}}" data-e="who" catchtap="ev"><text>{{item.t}}</text><text class="tag" wx:if="{{item.tag}}">{{item.tag}}</text></view>
+        </view>
+        <view class="z">{{v.zh}}</view>
+      </view>
+      <view class="loose" wx:if="{{v.mach}}">
+        <view class="block {{v.block.cls}}" wx:if="{{v.block}}" style="{{v.block.css}}" data-e="block" catchtap="none" catchtouchstart="ts" catchtouchmove="tm" catchtouchend="te" catchtouchcancel="te">{{v.block.t}}</view>
+      </view>
+
+      <view class="words" wx:if="{{v.words}}">
+        <view wx:for="{{v.words}}" wx:key="index" class="word {{item.cls}}" hover-class="down" aria-role="button" data-e="word" data-i="{{index}}" catchtap="ev"><template is="rich" data="{{s: item.s}}" /></view>
+      </view>
+
+      <view class="q" wx:if="{{v.q}}"><view wx:for="{{v.q}}" wx:key="index"><template is="rich" data="{{s: item}}" /></view></view>
+
+      <view class="opts" wx:if="{{v.opts}}">
+        <view wx:for="{{v.opts}}" wx:key="index" class="opt {{item.st}}" hover-class="{{item.st ? '' : 'down'}}" aria-role="button" data-e="opt" data-i="{{index}}" catchtap="ev"><template is="rich" data="{{s: item.s}}" /><text class="z" wx:if="{{item.z}}">{{item.z}}</text></view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="foot {{foot.c}}" wx:if="{{foot}}">
+    <view class="f-h" wx:if="{{foot.h}}">{{foot.h}}</view>
+    <view class="f-p" wx:if="{{foot.p}}">{{foot.p}}</view>
+    <view class="big" wx:if="{{foot.b}}" hover-class="down" aria-role="button" data-e="big" catchtap="ev">{{foot.b}}</view>
+  </view>
+
+  <view class="sheet {{sheet.ask}}" wx:if="{{sheet}}">
+    <view class="shade" bindtap="shut" catchtouchmove="none"></view>
+    <view class="card-up">
+      <view class="grab" bindtap="shut"></view>
+      <view class="s-h">{{sheet.name}}</view>
+      <view class="li" wx:for="{{sheet.core}}" wx:key="index">{{item}}</view>
+      <view class="s-t">易错</view>
+      <view class="li easy" wx:for="{{sheet.easy}}" wx:key="index">{{item}}</view>
+      <view class="big" hover-class="down" aria-role="button" bindtap="drill">练习</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>小程序预览</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden}body{user-select:none;-webkit-user-select:none}
+/* 照着微信基础组件的默认样子写，好让问题在这里就露出来 */
+wx-page{display:block;position:absolute;left:0;right:0;top:0;height:var(--vh);overflow:hidden auto;scrollbar-width:none}
+wx-view{display:block}wx-text{display:inline;white-space:pre-line}wx-image{display:inline-block;width:320px;height:240px;overflow:hidden}wx-image img{width:100%;height:100%;display:block;object-fit:fill}wx-image[mode=aspectFill] img{object-fit:cover}wx-image[mode=widthFix]{height:auto}wx-image[mode=widthFix] img{height:auto}
+wx-scroll-view{display:block;overflow:hidden}wx-scroll-view>.sv{height:100%;overflow:hidden auto;scrollbar-width:none}
+wx-button{display:block;position:relative;width:184px;margin-left:auto;margin-right:auto;padding:8px 24px;font-size:17px;font-weight:700;text-align:center;line-height:1.41176;border-radius:4px;background:#f2f2f2;box-sizing:border-box;overflow:hidden}
+wx-input{display:block;height:1.4rem}wx-input input{width:100%;height:100%;border:0;outline:0;background:none;font:inherit;padding:0;color:inherit}
+#tabbar{position:fixed;left:0;right:0;bottom:0;height:56px;background:#fff;display:flex;font:10px/1.4 system-ui}#tabbar div{flex:1;text-align:center;padding-top:5px;position:relative}#tabbar img{width:27px;height:27px;display:block;margin:auto}#tabbar i{position:absolute;left:52%;top:2px;background:#FA5151;color:#fff;border-radius:9px;min-width:18px;font:12px/18px system-ui;padding:0 4px;box-sizing:border-box}
+#capsule{position:fixed;z-index:50;top:51px;right:7px;width:87px;height:32px;border-radius:16px;background:#ffffffd9;border:1px solid #0002;box-sizing:border-box;font:600 13px/30px system-ui;text-align:center;pointer-events:none;color:#000}
+#modal{position:fixed;inset:0;z-index:60;background:#0008;display:grid;place-items:center;font:17px system-ui}#modal>div{background:#fff;border-radius:12px;width:300px;text-align:center}#modal p{padding:28px 20px;margin:0;font-weight:600}#modal button{width:50%;border:0;background:none;padding:15px;font:17px system-ui;border-top:1px solid #ddd}#modal .y{color:#576B95;font-weight:600}
+</style></head><body><div id="pages"></div><div id="tabbar" hidden></div><div id="capsule">•••&nbsp;&nbsp;&nbsp;◎</div><script src="mp.js"></script><script src="mp-walk.js"></script></body></html>

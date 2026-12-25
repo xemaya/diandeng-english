@@ -1,0 +1,30 @@
+<!DOCTYPE html><meta charset="utf-8"><title>小程序自动走课</title><style>body{margin:0;background:#222}iframe{border:0;margin:2px;background:#fff}</style><body></body><script>
+const nap = ms => new Promise(r => setTimeout(r, ms));
+const frame = (q, { w = 375, h = 667 } = {}) => new Promise(done => { const f = document.createElement('iframe'); f.width = w; f.height = h; f.allow = 'autoplay'; f.src = 'mp.html?s=' + q; f.onload = () => done(f); document.body.appendChild(f); });
+const clear = () => document.querySelectorAll('iframe').forEach(f => f.remove());
+/* 走课：await run(['tense', ...], {w, h})。每节课一个窗口，同时走 */
+window.run = (ids, o = {}) => Promise.all(ids.map(async id => { const f = await frame(`t${o.pre || ''}${id}#still${id === 'review' ? 'demo' : ''}`, o); const r = await f.contentWindow.walk(id).catch(e => ({ id, crash: String(e && e.stack) })); f.remove(); return r; }));
+/* 配音：情态动词每一屏一个窗口，等每句念完再往下点，数一数念完几句 */
+window.voices = async list => Promise.all(list.map(async at => { const f = await frame(`v${at}#still`, { w: 200, h: 300 }); const r = await f.contentWindow.walk('modal', { voiced: true, at, limit: 80000 }).catch(e => ({ at, crash: String(e && e.stack) })); f.remove(); return { at, sec: r.sec, done: r.done, lines: r.lines, played: r.voices && r.voices[1], log: r.log, crash: r.crash }; }));
+/* 看画面：await shots([['modal','window'], ...])，停在指定那一屏 */
+window.shots = async (list, o) => { clear(); await Promise.all(list.map(async ([id, scene, steps], i) => { const c = (await frame('shot' + i, o)).contentWindow; c.MP.req0('lib/store').data.mute = 1; c.wx.navigateTo({ url: '/pages/lesson/lesson?id=' + id }); const p = c.MP.stack.at(-1).p; p.speed = 30; p.go(scene); await nap(700); if (steps) await steps(c, p); await nap(500); p.speed = 1; })); };
+/* 同步：同一个人两台手机。a 做题登录，b 登录后看到 a 的记录，再各改一处，最后两边一样 */
+window.sync2 = async () => {
+  const k = Date.now(), out = [], open = async s => { const c = (await frame(s + k)).contentWindow; c.MP.who = 'same' + k; return { c, St: c.MP.req0('lib/store'), sy: c.MP.req0('lib/sync') }; };
+  const a = await open('a'), b = await open('b'), ok = (n, v) => out.push((v ? 'ok ' : 'FAIL ') + n);
+  a.St.answer('tense', 'k1-0', true); a.St.answer('tense', 'k1-1', false);
+  a.c.wx.switchTab({ url: '/pages/me/me' }); await nap(200);
+  a.c.$('.hero').click(); await nap(80); a.c.$$('.f')[4].click(); await nap(40); ok('没登录时不问名字', !a.c.$('.nick')); a.c.$('.card-up .big').click(); await nap(80); ok('没登录也能选形象', a.c.$('.ava img').src.endsWith('f-fox.svg') && !a.c.$('.card-up'));
+  a.c.$('.big.wx').click(); await nap(600);
+  ok('第一次登录弹出头像名字', !!a.c.$('.nick')); const i = a.c.$('.nick input'); i.value = '小满'; i.dispatchEvent(new Event('input')); a.c.$('.card-up .big').click(); await nap(400);
+  ok('名字显示', a.c.$('.h1').innerText === '小满'); await a.sy.push();
+  b.St.answer('modal', 'k1-0', true); b.c.wx.switchTab({ url: '/pages/me/me' }); await nap(200); b.c.$('.big.wx').click(); await nap(700);
+  ok('b 看到同一个形象', b.c.$('.ava img').src.endsWith('f-fox.svg')); ok('b 看到名字，不再问', b.c.$('.h1').innerText === '小满' && !b.c.$('.nick')); ok('b 有 a 的记录', b.St.lesson('tense').ans['k1-0']?.ok && b.St.due().join() === 'tense/k1-1'); ok('b 自己的还在', b.St.lesson('modal').ans['k1-0']?.ok);
+  await b.sy.push(); a.St.answer('agree', 'k1-0', true); await a.sy.push(); ok('冲突后 a 合并了 b 的', a.St.lesson('modal').ans['k1-0']?.ok && a.St.lesson('agree').ans['k1-0']?.ok);
+  await b.sy.pull(); ok('b 拉到 a 的', b.St.lesson('agree').ans['k1-0']?.ok);
+  a.c.$$('.set')[1].click(); await nap(80); ok('清空先确认', a.c.$$('.set')[1].innerText.includes('再点一次')); a.c.$$('.set')[1].click(); await a.sy.push(); await b.sy.pull(); ok('a 清空，b 也清空', b.St.totals().lit === 0 && b.St.due().length === 0);
+  a.c.$$('.set')[2].click(); await nap(300); ok('退出登录，形象还在', !a.St.data.user && !!a.c.$('.big.wx') && a.St.look().id === 'fox');
+  a.c.MP.offline = 1; a.c.$('.big.wx').click(); await nap(300); ok('没网时提示', a.c.MP.toast.join().includes('暂时登录不了')); a.St.answer('tense', 'k1-0', true); ok('没网也能记', a.St.stat('tense').lit === 1);
+  ok('没有报错 ' + [...a.c.MP.log, ...b.c.MP.log].join(), !a.c.MP.log.length && !b.c.MP.log.length); clear(); return out;
+};
+</script>

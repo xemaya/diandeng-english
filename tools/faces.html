@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>形象</title><style>body{margin:16px;background:#B94E42;font:14px sans-serif;color:#fff}.r{display:flex;margin-bottom:14px}.c{position:relative;width:112px;height:112px;margin-right:8px;border-radius:50%;overflow:hidden;flex:none}.c img{position:absolute;left:0;top:0;width:100%;height:100%}.t{transform-origin:50% 80%}</style><div id="a"></div>
+<script>
+/* 每个形象：整张、闭眼、向左歪、向右歪 */
+const BG={cat:'#FFDD7A',shiba:'#9FE6EA',rabbit:'#FFB8A6',panda:'#C4EE9A',fox:'#A9DDF7',frog:'#DCCBFF',penguin:'#FFD9A0',owl:'#FFE58F'},i=(k,l)=>`<img src="../wechat/images/f-${k}${l}.svg">`;
+const ks=Object.keys(BG),row=f=>`<div class="r">${ks.map(k=>`<div class="c" style="background:${BG[k]}">${f(k)}</div>`).join('')}</div>`,tilt=d=>k=>i(k,'-b')+`<div class="t" style="position:absolute;inset:0;transform:rotate(${d}deg)">${i(k,'-h')+i(k,'-e')}</div>`;
+a.innerHTML=row(k=>i(k,''))+row(k=>i(k,'-b')+i(k,'-h')+i(k,'-z'))+row(tilt(-8))+row(tilt(8));
+</script>

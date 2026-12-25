@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.db
+*.db-*
+*.env
+# 只在本机生效的开发者工具设置
+project.private.config.json
