@@ -1,6 +1,6 @@
 <!DOCTYPE html><meta charset="utf-8"><title>小程序自动走课</title><style>body{margin:0;background:#222}iframe{border:0;margin:2px;background:#fff}</style><body></body><script>
 const nap = ms => new Promise(r => setTimeout(r, ms));
-const frame = (q, { w = 375, h = 667 } = {}) => new Promise(done => { const f = document.createElement('iframe'); f.width = w; f.height = h; f.allow = 'autoplay'; f.src = 'mp.html?s=' + q; f.onload = () => done(f); document.body.appendChild(f); });
+const frame = (q, { w = 375, h = 667, sab = h > 800 ? 34 : 0 } = {}) => new Promise(done => { const f = document.createElement('iframe'); f.width = w; f.height = h; f.allow = 'autoplay'; f.src = `mp.html?sab=${sab}&s=${q}`; f.onload = () => { const c = f.contentWindow; if (/#still/.test(q)) c.requestAnimationFrame = g => c.setTimeout(g, 4); done(f); }; /* 窗口多时浏览器会放慢动画帧，换成定时器才走得快 */ document.body.appendChild(f); });
 const clear = () => document.querySelectorAll('iframe').forEach(f => f.remove());
 /* 走课：await run(['tense', ...], {w, h})。每节课一个窗口，同时走 */
 window.run = (ids, o = {}) => Promise.all(ids.map(async id => { const f = await frame(`t${o.pre || ''}${id}#still${id === 'review' ? 'demo' : ''}`, o); const r = await f.contentWindow.walk(id).catch(e => ({ id, crash: String(e && e.stack) })); f.remove(); return r; }));
@@ -8,6 +8,26 @@ window.run = (ids, o = {}) => Promise.all(ids.map(async id => { const f = await 
 window.voices = async list => Promise.all(list.map(async at => { const f = await frame(`v${at}#still`, { w: 200, h: 300 }); const r = await f.contentWindow.walk('modal', { voiced: true, at, limit: 80000 }).catch(e => ({ at, crash: String(e && e.stack) })); f.remove(); return { at, sec: r.sec, done: r.done, lines: r.lines, played: r.voices && r.voices[1], log: r.log, crash: r.crash }; }));
 /* 看画面：await shots([['modal','window'], ...])，停在指定那一屏 */
 window.shots = async (list, o) => { clear(); await Promise.all(list.map(async ([id, scene, steps], i) => { const c = (await frame('shot' + i, o)).contentWindow; c.MP.req0('lib/store').data.mute = 1; c.wx.navigateTo({ url: '/pages/lesson/lesson?id=' + id }); const p = c.MP.stack.at(-1).p; p.speed = 30; p.go(scene); await nap(700); if (steps) await steps(c, p); await nap(500); p.speed = 1; })); };
+/* 每道题先答错再答对，看题目动了多少、形象露出多少：await cover({w, h}, ['tense']) */
+window.cover = async (o = {}, list = ['tense', 'passive', 'modal', 'verbals', 'agree']) => {
+  const f = await frame(`cover${o.w}${list[0]}#still`, o), c = f.contentWindow, C = c.MP.req0('lib/courses'), out = [], seen = []; c.MP.req0('lib/store').data.mute = 1;
+  const until = async t => { for (let i = 0; i < 400 && !t(); i++) await nap(8); if (!t()) throw new Error('等不到'); };
+  for (const id of list) {
+    c.wx.navigateTo({ url: '/pages/lesson/lesson?id=' + id }); const pg = c.MP.stack.at(-1); pg.p.speed = 40;
+    for (const k of Object.keys(C[id].BANK)) {
+      pg.p.go('drill', k);
+      for (let i = 0; i < C[id].BANK[k].length; i++) {
+        const q = C[id].BANK[k][i], y = () => Math.round(pg.$el.querySelector('.q').getBoundingClientRect().top), z = () => Math.round(pg.$el.querySelector('.opts').getBoundingClientRect().top), hit = t => [...pg.$el.querySelectorAll('.opt')].find(e => e.innerText.trim() === t).click();
+        await until(() => pg.data.lead >= 0 && pg.$el.querySelectorAll('.opt').length === 4 && !pg.data.foot);
+        const at = y(), at2 = z(); seen.push(pg.data.mate); hit(q.o[1]); await nap(16); const bad = y() - at; pg.fitted = 0; hit(q.o[0]); await until(() => pg.fitted); await nap(24); const good = y() - at, opt = z() - at2;
+        if (bad || good || opt) out.push(`${id}/${k}-${i} ${bad} ${good} 选项 ${opt}`);
+        pg.$el.querySelector('.foot .big').click();
+      }
+    }
+    c.wx.navigateBack();
+  }
+  f.remove(); return { n: seen.length, moved: out, hidden: seen.filter(m => m < 26).length, low: seen.filter(m => m >= 26 && m < 45).length };
+};
 /* 同步：同一个人两台手机。a 做题登录，b 登录后看到 a 的记录，再各改一处，最后两边一样 */
 window.sync2 = async () => {
   const k = Date.now(), out = [], open = async s => { const c = (await frame(s + k)).contentWindow; c.MP.who = 'same' + k; return { c, St: c.MP.req0('lib/store'), sy: c.MP.req0('lib/sync') }; };

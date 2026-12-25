@@ -4,16 +4,16 @@ page{background:#0E4F55}
 .course.down{transform:translateY(4px);box-shadow:0 1px 0 var(--wall2)}
 /* 自己的形象在该上的那一课里。按下去会跳一下 */
 .seat{position:absolute;right:50px;bottom:-14px;width:94px;height:94px}.seat.photo{right:72px;bottom:16px;width:64px;height:64px}
-.now .mid{padding-right:77px}.now .bars{padding-right:0}
 .down .pal{transform:translateY(-9px)}.down .p-e{animation:none;opacity:0}.down .p-z{animation:none;opacity:1}
 .no{width:60px;align-self:stretch;flex:none;margin-right:16px;display:flex;align-items:center;justify-content:center;background:var(--wall2);font:600 28px/1 var(--en)}
-.mid{flex:1;min-width:0}.name{white-space:nowrap;font-size:24px;font-weight:600;line-height:1.25}
-.bars{display:flex;margin-top:9px;padding-right:18px}
-.tube{flex:1;height:8px;border-radius:4px;background:var(--wall2);overflow:hidden}.tube+.tube{margin-left:5px}.tube view{height:100%;border-radius:4px}
-.a1{background:var(--a1)}.a2{background:var(--a2)}.a3{background:var(--a3)}
+/* 每张卡都给形象留同样的位置，进度条才一样长 */
+.mid{flex:1;min-width:0;padding-right:77px}.name{white-space:nowrap;font-size:24px;font-weight:600;line-height:1.25}
+.bars{display:flex;margin-top:9px}
+.tube{flex:1;height:8px;border-radius:4px;background:var(--wall2);overflow:hidden}.tube+.tube{margin-left:4px}.tube view{height:100%;border-radius:4px;background:#fff}
+.tube .a1{background:var(--a1)}.tube .a2{background:var(--a2)}.tube .a3{background:var(--a3)}
 .mark,.mark image{width:44px;height:44px;flex:none}
 .h2{margin:32px 0 12px;font-size:18px;font-weight:500;color:#CFE6E5}
 .soon{display:flex;flex-wrap:wrap;justify-content:space-between}
 .s{width:calc(50% - 5px);min-height:54px;margin-bottom:10px;padding:8px 12px;display:flex;align-items:center;border-radius:8px;background:#1A5F64;color:#DCEDEC;font-size:17px;line-height:1.25}
 .sn{width:30px;flex:none;font:500 16px/1 var(--en);color:#A9D0CE}
-@media (max-width:350px){.now .name{font-size:18px}.now .mid{padding-right:58px}.now .seat{width:84px;height:84px;right:52px;bottom:-12px}}
+@media (max-width:350px){.name{font-size:18px}.mid{padding-right:58px}.now .seat{width:84px;height:84px;right:52px;bottom:-12px}}

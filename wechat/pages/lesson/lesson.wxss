@@ -3,16 +3,18 @@
 .b{font-weight:600}
 .mark{background:linear-gradient(transparent 62%,var(--c) 62%);padding:0 .06em}
 .u{display:inline-block;border-bottom:3px solid var(--ink);padding:0 .2em;line-height:1.2;min-width:2.2em;text-align:center}
-.ok.u{color:var(--ok);border-color:var(--ok)}
+.ok.u{color:var(--ok);border-color:var(--ok)}.gap.u{color:transparent}
 .del{color:var(--no);font-weight:400;text-decoration:line-through}.ins{color:var(--ok)}
 
 .top{display:flex;align-items:center;flex:none;height:calc(var(--bar) + 52px);padding:var(--bar) calc(var(--gut) + var(--capw)) 4px var(--gut)}
 .quit{width:48px;height:48px;margin:0 8px 0 -6px;flex:none;display:flex;align-items:center;justify-content:center}.quit image{width:28px;height:28px}
-.prog{flex:1;height:16px;border-radius:8px;background:var(--wall2);overflow:hidden}
-.prog view{height:100%;background:#fff;border-radius:8px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
-.prog.a1 view,.prog.a2 view,.prog.a3 view{background:var(--c)}
+/* 整节课一条，按部分分段 */
+.prog{flex:1;min-width:0;height:14px;display:flex}
+.sg{min-width:0;border-radius:4px;background:var(--wall2);overflow:hidden}.sg+.sg{margin-left:4px}.sg:first-child{border-radius:7px 4px 4px 7px}.sg:last-child{border-radius:4px 7px 7px 4px}.sg:first-child:last-child{border-radius:7px}
+.sg view{height:100%;background:#fff;transition:width .45s cubic-bezier(.2,.8,.2,1)}.sg.a1 view,.sg.a2 view,.sg.a3 view{background:var(--c)}
+.snd{width:48px;height:48px;margin-right:-14px;flex:none;display:flex;align-items:center;justify-content:center}.snd image{width:28px;height:28px}
 
-.tutor{display:flex;align-items:center;flex:none;height:102px;padding:8px var(--gut)}
+.tutor{position:relative;display:flex;align-items:center;flex:none;height:102px;padding:8px var(--gut)}
 .who{width:68px;height:74px;flex:none;margin-right:18px;position:relative;background:#FFE9A8;border:5px solid #fff;box-shadow:0 5px 0 var(--wall2);overflow:hidden}
 .who image,.pic image{width:100%}
 .mouth{position:absolute;left:50%;top:53.6%;width:9.6%;height:7.8%;margin-left:-4.8%;margin-top:-3.9%;border-radius:50%;background:#8C2F2A;animation:talk .26s infinite alternate}
@@ -21,10 +23,15 @@
 .cap{flex:1;min-width:0;min-height:78px;display:flex;align-items:center;background:#fff;border-radius:6px;padding:8px 14px;position:relative;font-size:18px;line-height:1.5}
 .cap::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:13px solid #fff;border-left:0}
 
+/* 再听一遍：挂在气泡角上，不占字的地方。整条老师的话都能点 */
+.rep{position:absolute;right:calc(var(--gut) - 8px);bottom:2px;width:34px;height:34px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center}.rep image{width:20px;height:20px}
+
 .stage{flex:1;min-height:0;height:0}
-.scene{min-height:calc(100vh - var(--used));padding:14px var(--gut) 118px;display:flex;flex-direction:column;justify-content:center}
-.lesson.lesson .scene{--used:calc(var(--bar) + 154px)}.quizzing .scene,.quiet .scene{--used:calc(var(--bar) + 52px)}.cover .scene{--used:0px}
-.scene>view{margin-top:18px}.scene>view:first-child{margin-top:0}
+.scene{min-height:calc(100vh - var(--used));padding:14px var(--gut) calc(166px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+/* 下面先留出提示条的位置，多出来的地方上面一份、下面两份：提示条冒出来时不用挪动内容 */
+.lead{flex:1}.scene::after{content:"";flex:2}.cover .lead,.cover .scene::after{display:none}
+.taught .scene{--used:calc(var(--bar) + 154px)}.quizzing .scene,.quiet .scene{--used:calc(var(--bar) + 52px)}.cover .scene{--used:0px}
+.scene>view{margin-top:18px}.scene>.lead,.scene>.lead+view,.scene>.tail{margin-top:0}
 .in0{animation:in0 .3s cubic-bezier(.2,.8,.2,1)}.in1{animation:in1 .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes in0{from{transform:translateX(26px);opacity:0}}@keyframes in1{from{transform:translateX(26px);opacity:0}}
 .pop{animation:pop .32s cubic-bezier(.2,.9,.3,1.2)}@keyframes pop{from{transform:scale(.94);opacity:.2}}
@@ -34,7 +41,7 @@
 .h2{color:#fff;font-size:28px;line-height:1.25;font-weight:600}
 
 /* 课程页 */
-.cover .scene{justify-content:flex-start;padding-top:var(--bar)}
+.cover .scene{padding-top:var(--bar)}
 .back{width:48px;height:48px;margin-left:-12px;display:flex;align-items:center;justify-content:center}.back image{width:30px;height:30px}
 .scene>.h1{margin-top:8px;color:#fff;font-size:34px;line-height:1.2;font-weight:600}
 .pt{background:#fff;border-radius:8px;padding:15px 18px 17px;margin-top:12px}.pt:first-child{margin-top:0}.pt.dim{background:#FFF1ED}
@@ -42,18 +49,36 @@
 .pt-b{height:10px;margin-top:10px;border-radius:5px;background:#EDE0DC;overflow:hidden}
 .pt-b view{height:100%;border-radius:5px;background:var(--c);box-shadow:inset 0 0 0 1.5px #2B132040}
 
-/* 学完一课 */
+.more .pt{position:relative;padding-right:50px}.pt-m{position:absolute;right:14px;top:50%;width:24px;height:24px;margin-top:-12px}
+
+/* 自己的形象：做题时趴在题目上，答对跳一下，答错歪头；讲课时答对了从提示条后面冒出来。
+   做题这一屏高度固定，放不下时只有形象让位（往题目后面缩） */
+.quizzing .scene{height:calc(100vh - var(--used));min-height:0}.quizzing .scene>view{flex-shrink:0}
+.quizzing .scene>.mate{flex:0 1 70px;min-height:0;width:104px;margin:0 10px 0 auto}.mate .pal{width:104px;height:104px}.scene>.mate+.q{margin-top:0;position:relative}
+.quizzing .scene>.mate.photo{flex-basis:72px;width:64px}.mate.photo .pal{width:64px;height:64px}
+.cheer{position:absolute;right:26px;width:104px;height:92px;padding-top:20px;z-index:4;overflow:hidden;pointer-events:none}.cheer .rise{width:104px;height:104px;animation:peek .4s .1s cubic-bezier(.2,.9,.3,1.25) backwards}.cheer.photo .rise{width:64px;height:64px}
+@keyframes peek{from{transform:translateY(80px)}}
+.yay{animation:yay .8s .1s cubic-bezier(.3,1.4,.5,1)}@keyframes yay{0%,55%,100%{transform:none}28%{transform:translateY(-16px)}78%{transform:translateY(-8px)}}
+.yay .p-e,.fine .p-e,.party .p-e{animation:none;opacity:0}.yay .p-z,.fine .p-z,.party .p-z{animation:none;opacity:1}
+.oops0 .p-h,.oops0 .p-p{animation:oops0 .6s both}.oops1 .p-h,.oops1 .p-p{animation:oops1 .6s both}
+@keyframes oops0{25%{transform:rotate(-9deg)}60%,100%{transform:rotate(11deg)}}@keyframes oops1{0%{transform:rotate(11deg)}30%{transform:rotate(-9deg)}65%,100%{transform:rotate(11deg)}}
+
+/* 结果 */
 .score{display:flex;align-items:center;color:#fff;font-size:20px;line-height:1.3}
-.ava{width:116px;height:116px;margin-right:20px;flex:none;border-radius:50%;border:5px solid #fff;overflow:hidden;animation:hop .7s .1s cubic-bezier(.3,1.5,.5,1)}.ava image{width:100%;height:100%}
-@keyframes hop{0%{transform:scale(.6)}55%{transform:translateY(-12px)}}
+.hero{width:150px;height:150px;margin:0 14px -16px 2px;flex:none}.hero.photo{width:112px;height:112px;margin-bottom:14px}
+.party .pal{animation:yay 1s .2s 3 cubic-bezier(.3,1.4,.5,1)}
+.scene>.small{position:relative;margin-top:0}
+.bits{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:3}
+.bit{position:absolute;top:-20px;width:11px;height:16px;background:#fff;animation:fall 2.4s linear both}.bit.a1,.bit.a2,.bit.a3{background:var(--c)}
+@keyframes fall{from{transform:none;opacity:1}75%{opacity:1}to{transform:translateY(88vh) rotate(var(--r));opacity:0}}
 .s-n{font:600 46px/1.1 var(--en)}
 .small .pt{display:flex;align-items:center;padding:13px 16px;margin-top:9px}.small .pt-n{width:54%;font-size:17px;padding-right:10px}.small .pt-b{flex:1;margin-top:0}
 
 /* 底部：一句提示，或者一个大按钮 */
 .foot{position:absolute;left:0;right:0;bottom:0;padding:0 var(--gut) calc(18px + env(safe-area-inset-bottom));z-index:5}
-.good,.bad{padding-top:16px;animation:rise .24s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{transform:translateY(60%)}}
-.good{background:var(--okbg);color:var(--ok)}.bad{background:var(--nobg);color:var(--no);font-weight:500}
-.f-h{font-size:22px;line-height:1.3;font-weight:600}.f-p{line-height:1.45}.good .big{margin-top:14px;background:var(--ok);box-shadow:0 5px 0 #08472E}
+.good,.bad,.late{padding-top:16px;animation:rise .24s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{transform:translateY(60%)}}
+.good{background:var(--okbg);color:var(--ok)}.bad{background:var(--nobg);color:var(--no);font-weight:500}.late{background:#FFF1C9;color:#5E3B00}
+.f-h{font-size:22px;line-height:1.3;font-weight:600}.f-p{line-height:1.45}.good .big,.late .big{margin-top:14px}.good .big{background:var(--ok);box-shadow:0 5px 0 #08472E}
 .cover .foot{padding-top:30px;background:linear-gradient(rgba(255,255,255,0),var(--wall) 26px)}
 .cover .foot .big{min-height:66px;font-size:22px;background:var(--a1);color:var(--ink);box-shadow:0 5px 0 #B88A1E}
 
@@ -94,6 +119,11 @@
 .side{flex:1;min-height:112px;border-radius:10px;border:3px dashed #fff;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;font-size:16px;text-align:center;transition:.15s}.side+.side{margin-left:12px}
 .side .b{font:600 22px/1.3 var(--en)}.arrow{font:600 22px/1 var(--en)}
 .side.hot{background:var(--c);color:var(--ink);border-style:solid;border-color:var(--ink)}
+
+/* 第一次拨卡：卡片自己往两边各晃一下，对应的那边亮一下。碰到就停 */
+.demo .flick{animation:demo 3.6s 1s ease-in-out infinite}.demo .side:first-child{animation:left 3.6s 1s infinite}.demo .side:last-child{animation:right 3.6s 1s infinite}
+@keyframes demo{0%,50%,100%{transform:none}10%,16%{transform:translateX(-46px) rotate(-4deg)}32%,38%{transform:translateX(46px) rotate(4deg)}}
+@keyframes left{0%,4%,24%,100%{background:transparent;color:#fff}10%,16%{background:var(--c);color:var(--ink)}}@keyframes right{0%,26%,46%,100%{background:transparent;color:#fff}32%,38%{background:var(--c);color:var(--ink)}}
 
 /* 拉百叶窗 */
 .blind{position:relative;height:42vh;background:#fff;padding:12px;box-shadow:0 10px 0 #fff,0 16px 0 var(--wall2);overflow:hidden}
@@ -146,5 +176,6 @@
 .easy::before{background:var(--wall)}
 .card-up .big{margin:18px 0 6px}
 
-/* 矮屏手机 */
-@media (max-height:700px){.scene{padding-top:8px}.scene>view{margin-top:12px}.opt{min-height:54px;margin-top:10px}.pane{padding:12px 14px;margin-top:12px}.deck{min-height:150px}.flick{min-height:140px;padding:16px}.side{min-height:92px}.rows .row{padding:8px 16px;margin-top:7px}.tom{max-width:34vh}.prop{min-height:50px}.prop image{width:76px}.three view.a1,.three view.a2,.three view.a3{padding:12px 16px;margin-top:10px}.q{padding:16px 18px}.blind{height:46vh}}
+/* 中等和矮的屏幕：选项和句子收紧一点，给底部的提示条留地方 */
+@media (max-height:860px){.opt{min-height:56px;margin-top:10px}.pane{padding:14px 18px;margin-top:14px}}
+@media (max-height:700px){.scene{padding-top:8px}.quizzing .opt{min-height:51px;margin-top:9px}.quizzing .q{padding:12px 16px;line-height:1.42}.hero{width:118px;height:118px}.good,.bad,.late{padding-top:12px}.good .big,.late .big{margin-top:10px;min-height:52px}.scene>view{margin-top:12px}.opt{min-height:54px;margin-top:10px}.pane{padding:12px 14px;margin-top:12px}.deck{min-height:150px}.flick{min-height:140px;padding:16px}.side{min-height:92px}.rows .row{padding:8px 16px;margin-top:7px}.tom{max-width:34vh}.prop{min-height:50px}.prop image{width:76px}.three view.a1,.three view.a2,.three view.a3{padding:12px 16px;margin-top:10px}.q{padding:16px 18px}.blind{height:46vh}}

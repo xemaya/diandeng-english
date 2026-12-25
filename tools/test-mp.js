@@ -41,6 +41,14 @@ OPEN.forEach(({ id }) => {
 assert.deepStrictEqual(bad, []);
 assert.deepStrictEqual(rich('He <mark>may</mark> be <u class="ok">x</u>&emsp;<'), [{ t: 'He ', c: '' }, { t: 'may', c: 'mark' }, { t: ' be ', c: '' }, { t: 'x', c: 'u ok' }, { t: '\u2003<', c: '' }]);
 
+/* 进度条：一节课从头到尾只往前走，最后是满的 */
+const { segs } = require(W + '/lib/steps');
+OPEN.forEach(({ id }) => {
+  const c = COURSES[id], order = c.PARTS.reduce((a, p) => a.concat(p.ids), []), all = at => segs(c, x => (at === 'end' || order.indexOf(x) < order.indexOf(at) ? 1 : 0)), sum = s => s.reduce((n, x) => n + x.w * x.p, 0);
+  order.reduce((far, at) => { const now = sum(all(at)); assert(now >= far, `${id} 进度条倒退 ${at}`); return now; }, 0);
+  assert(all('end').every(x => x.p === 100 && x.w > 0), id + ' 学完进度条没满');
+});
+
 /* 小程序文件 */
 const files = []; (function walk(d) { fs.readdirSync(d, { withFileTypes: true }).forEach(f => (f.isDirectory() ? walk(path.join(d, f.name)) : files.push(path.join(d, f.name)))); })(W);
 const app = JSON.parse(fs.readFileSync(W + '/app.json')), size = files.reduce((n, f) => n + fs.statSync(f).size, 0);

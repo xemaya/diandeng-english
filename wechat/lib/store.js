@@ -1,8 +1,8 @@
 /* 学习记录。先存在手机里，登录后再和服务器同步；没有网也能上课。
    每条记录都带时间，两台手机的记录按“谁更新听谁的”合并。 */
-const { OPEN } = require('./catalog'), { face } = require('./faces');
+const { OPEN } = require('./catalog'), { face } = require('./faces'), { segs } = require('./steps');
 const KEY = 'diandeng-1';
-const EMPTY = { user: null, face: '', asked: 0, mute: 0, cleared: 0, lessons: {}, days: [], review: {} };
+const EMPTY = { user: null, face: '', asked: 0, swiped: 0, mute: 0, cleared: 0, lessons: {}, days: [], review: {} };
 const now = () => Date.now();
 const dayOf = ms => Math.floor((ms - new Date(ms).getTimezoneOffset() * 6e4) / 864e5);
 const read = () => { try { return wx.getStorageSync(KEY) || {}; } catch (e) { return {}; } };
@@ -40,7 +40,7 @@ const Store = {
     return {
       all: sum(k => c.BANK[k].length), lit: sum(right), next, finished: !next,
       begun: Object.keys(s.done).length > 0 || Object.keys(s.ans).length > 0,
-      share: k => right(k) / c.BANK[k].length,
+      share: k => right(k) / c.BANK[k].length, segs: segs(c, i => (s.done[i] ? 1 : 0)),
     };
   },
   totals() {

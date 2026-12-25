@@ -8,12 +8,13 @@ addEventListener('error', e => MP.log.push('error ' + e.message)); addEventListe
 
 /* ---------- wx ---------- */
 const later = (f, ...a) => f && setTimeout(() => f(...a), 0), PRE = 'mp' + (new URLSearchParams(location.search).get('s') || '') + ':';
+const SAB = (+new URLSearchParams(location.search).get('sab') || 0) + 'px'; /* 全面屏底部那条，地址里写 ?sab=34 */
 const local = u => u.replace(/^https:\/\/english\.findu\.work/, '');
 const cfg = JSON.parse(get('app.json'));
 const wx = window.wx = {
   getStorageSync: k => { const v = localStorage.getItem(PRE + k); return v == null ? '' : JSON.parse(v); },
   setStorageSync: (k, v) => localStorage.setItem(PRE + k, JSON.stringify(v)), removeStorageSync: k => localStorage.removeItem(PRE + k),
-  getWindowInfo: () => ({ windowWidth: innerWidth, windowHeight: innerHeight, screenHeight: innerHeight, safeArea: { bottom: innerHeight } }),
+  getWindowInfo: () => ({ windowWidth: innerWidth, windowHeight: innerHeight - ($('#tabbar').hidden ? 0 : TAB), /* 和微信一样：有标签栏的页面要减掉它 */ screenHeight: innerHeight, safeArea: { bottom: innerHeight } }),
   getMenuButtonBoundingClientRect: () => ({ top: 51, bottom: 83, height: 32, width: 87, left: innerWidth - 94, right: innerWidth - 7 }),
   setInnerAudioOption() {}, vibrateShort() {}, nextTick: f => requestAnimationFrame(() => f()),
   createInnerAudioContext() {
@@ -48,7 +49,7 @@ function load(path) {
 /* ---------- WXSS ---------- */
 const TAGS = 'page|view|text|image|button|input|scroll-view';
 const css = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/([^{}]+)\{/g, (m, sel) => (/^\s*@/.test(sel) ? m : sel.replace(new RegExp(`(^|[\\s>+~,])(${TAGS})(?![\\w-])`, 'g'), '$1wx-$2') + '{'))
-  .replace(/([\d.]+)rpx/g, (_, n) => `calc(${n} * 100vw / 750)`).replace(/([\d.]+)vh/g, (_, n) => `calc(var(--vh) * ${n / 100})`);
+  .replace(/env\(safe-area-inset-bottom\)/g, SAB).replace(/([\d.]+)rpx/g, (_, n) => `calc(${n} * 100vw / 750)`).replace(/([\d.]+)vh/g, (_, n) => `calc(var(--vh) * ${n / 100})`);
 
 /* ---------- WXML ---------- */
 function parse(src) {
@@ -128,7 +129,7 @@ function make(k) {
 function attrs(d, k, page) {
   d.$on = k.on; d.$data = k.data; d.$page = page;
   for (const a in k.at) {
-    const v = k.at[a], s = v === true ? '' : str(v);
+    const v = k.at[a], s = v === true ? '' : a === 'style' ? str(v).replace(/env\(safe-area-inset-bottom\)/g, SAB) : str(v);
     if (a === 'src' && d.firstChild) { const u = s[0] === '/' ? ROOT + s.slice(1) : s; if (d.$src !== u) { d.$src = u; d.firstChild.src = u; } continue; }
     if (a === 'value') { if (d.$val !== s) { d.$val = s; d.firstChild.value = s; } continue; }
     if (a === 'scroll-top') { if (d.$top !== v) { d.$top = v; const go = () => d.$in.scrollTop = v; go(); requestAnimationFrame(go); } continue; }
@@ -159,7 +160,7 @@ function mount(path, q = {}) {
   const p = Object.assign(Object.create({
     setData(d, f) { for (const k in d) { if (d[k] === undefined) MP.log.push(`setData ${k} 是 undefined`); setPath(this.data, k, d[k] && typeof d[k] === 'object' ? JSON.parse(JSON.stringify(d[k])) : d[k]); } MP.sets = (MP.sets || 0) + 1; this.$draw(); f && f(); },
     $draw() { if (this.$el.isConnected) patch(this.$el, tree(this.$wxml.kids, this.data, this), this); },
-    createSelectorQuery() { const el = this.$el, jobs = []; let cur; const api = { select: s => { cur = s; return api; }, boundingClientRect: f => { const s = cur; jobs.push(() => { const d = $(s, el), r = d && d.getBoundingClientRect(); const v = r && { left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.bottom, right: r.right }; f && f(v || null); return v; }); return api; }, exec: f => setTimeout(() => { const r = jobs.map(j => j()); f && f(r); }, 0) }; return api; },
+    createSelectorQuery() { const el = this.$el, jobs = []; let cur; const api = { select: s => { cur = s; return api; }, boundingClientRect: f => { const s = cur; jobs.push(() => { const d = $(s, el), r = d && d.getBoundingClientRect(); const v = r && { left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.bottom, right: r.right }; f && f(v || null); return v; }); return api; }, scrollOffset: () => { const s = cur; jobs.push(() => { const d = $(s, el); return d && { scrollTop: (d.$in || d).scrollTop }; }); return api; }, exec: f => setTimeout(() => { const r = jobs.map(j => j()); f && f(r); }, 0) }; return api; },
   }), def);
   p.data = JSON.parse(JSON.stringify(def.data || {})); p.route = path; p.$tpl = {}; p.$wxml = parse(get(path + '.wxml'));
   p.$css = document.head.appendChild(document.createElement('style')); p.$css.textContent = css(get(path + '.wxss'));

@@ -1,16 +1,12 @@
 /* 上课：课程列表 */
-const Store = require('../../lib/store'), COURSES = require('../../lib/courses'), { CATALOG, OPEN } = require('../../lib/catalog');
+const Store = require('../../lib/store'), { CATALOG, OPEN } = require('../../lib/catalog');
 Page({
   data: { me: Store.look(), up: false, list: [], soon: CATALOG.filter(l => !l.open), under: 90 },
   onLoad() { this.setData({ under: getApp().bars().under }); },
   onShow() {
     const st = OPEN.map(l => [l, Store.stat(l.id)]);
     const now = st.filter(([, s]) => s.begun && !s.finished).pop() || st.find(([, s]) => !s.finished) || [], seat = now[0] || OPEN[OPEN.length - 1];
-    const bars = (l, s) => ['a1', 'a2', 'a3'].map(a => {
-      const P = COURSES[l.id].POINTS, ks = Object.keys(P).filter(k => P[k].ask === a);
-      return { c: a, w: Math.round(ks.reduce((n, k) => n + s.share(k), 0) / ks.length * 100) };
-    });
-    this.setData({ me: Store.look(), up: true, list: st.map(([l, s]) => ({ id: l.id, no: l.no, name: l.name, wall: l.wall, wall2: l.wall2, bars: s.begun ? bars(l, s) : null, pal: l === seat, mark: l === now[0] ? 'play' : s.finished ? 'tick' : '' })) });
+    this.setData({ me: Store.look(), up: true, list: st.map(([l, s]) => ({ id: l.id, no: l.no, name: l.name, wall: l.wall, wall2: l.wall2, bars: s.begun ? s.segs : null, pal: l === seat, mark: l === now[0] ? 'play' : s.finished ? 'tick' : '' })) });
     getApp().badge();
     if (getApp().finished) { getApp().finished = false; this.askLogin(); }
   },

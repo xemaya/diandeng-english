@@ -16,9 +16,9 @@ SCENES.find = { async play(S) {
     const q = R[n];
     S.bar(n / 3);
     S.put({ ask: q.ask, panes: q.s.map(s => ({ s: rich(s), z: '', gap: true })) });
-    await S.ask(q.a, choose(S, names.map((t, i) => ({ t, ok: i === n, why: q.no[i] }))));
+    const first = await S.ask(q.a, choose(S, names.map((t, i) => ({ t, ok: i === n, why: q.no[i] }))));
     S.set({ 'panes[0].z': q.zh[0], 'panes[1].z': q.zh[1], opts: null, chip: `第${'一二三'[n]}问：${ASKS[q.ask].name}` });
-    await S.good('答对了', '', q.r);
+    await S.good('', '', q.r, first);
   }
 } };
 
@@ -34,8 +34,8 @@ SCENES.intent = { ask: 'a1', async play(S) {
     S.bar((n + 1) / 7);
     S.put({ talk: rich(s) });
     const o = [ok].concat(other).sort((a, b) => a - b);
-    await S.ask(id, choose(S, o.map(i => ({ t: K[i][0], z: K[i][1], ok: i === ok, why: '不是这个。他说完这句，希望你明白什么？' }))));
-    await S.good(`${K[ok][0]}：${K[ok][1]}`, `常用 ${K[ok][2]}`);
+    const first = await S.ask(id, choose(S, o.map(i => ({ t: K[i][0], z: K[i][1], ok: i === ok, why: '不是这个。他说完这句，希望你明白什么？' }))));
+    await S.good(`${K[ok][0]}：${K[ok][1]}`, `常用 ${K[ok][2]}`, null, first);
   }
   S.bar(6 / 7);
   S.put({ full: true, rows: K.map(k => ({ a: k[0], z: k[1], e: k[2] })) });
@@ -49,9 +49,9 @@ async function dialogue(S, first, rounds) {
     S.bar(n / rounds.length);
     S.put({ talk: rich(r.s), hush: !n, pic: r.pic || '', aside: r.aside || '' });
     if (!n) { await S.say(first); S.set({ hush: false }); }
-    await S.ask(r.id, choose(S, shuffle(r.o)));
+    const once = await S.ask(r.id, choose(S, shuffle(r.o)));
     S.set({ go: true });
-    await S.good('答对了', r.zh, r.r);
+    await S.good('', r.zh, r.r, once);
   }
 }
 
@@ -71,8 +71,8 @@ SCENES.could = { ask: 'a1', async play(S) {
   S.put({ panes: [{ s: rich('I could swim <mark>when I was five</mark>.'), z: '有过去的时间：过去会' }, { s: rich('<mark>Could you</mark> pass me the salt?'), z: '用 Could you 来问：现在客气地请求' }] });
   await S.say('f1');
   await S.next();
-  await fixOne(S, 'f2', { w: ['I', 'could', 'swim', 'now.'], bad: 1, good: { 1: 'can' }, no: '看看句尾的 now，说的是什么时候？' });
-  await S.good('改对了', '', 'f3');
+  const first = await fixOne(S, 'f2', { w: ['I', 'could', 'swim', 'now.'], bad: 1, good: { 1: 'can' }, no: '看看句尾的 now，说的是什么时候？' });
+  await S.good('改对了', '', 'f3', first);
 } };
 
 /* 往上拉开百叶窗 */
@@ -134,15 +134,16 @@ SCENES.window = { ask: 'a2', async play(S) {
     S.set({ tom: mode, sent: { s: blank, z: '拖动滑块' }, dial: { p: 0, cls: 'call' } });
     /* f 是手指在滑槽上的位置，0 到 1，由页面量好传过来 */
     S.h.dial = { start(f) { S.set({ 'dial.cls': 'held' }); slide(f); }, move: slide, end: drop };
+    let miss = false;
     await S.ask(a, new Promise(res => {
       touched = () => {
         S.p.foot({ c: 'plain', b: '确定' });
-        S.h.big = () => { if (at === ok) res(); else S.hint(no[at]); };
+        S.h.big = () => { if (at === ok) res(); else { miss = true; S.hint(no[at]); } };
       };
     }));
     delete S.h.dial; delete S.h.big; touched = null;
     S.set({ 'sent.s': line(G[ok][0], 'u ok') });
-    await S.good(`${G[ok][0]}：${SURE[ok]}`, '', r);
+    await S.good(`${G[ok][0]}：${SURE[ok]}`, '', r, !miss);
   }
   S.bar(.85);
   S.put({ fills: [3, 2, 1, 0].map(i => ({ a: G[i][0], w: [4, 30, 60, 100][i], z: SURE[i] })), panes: [{ s: rich('<mark>Can</mark> he be at home?'), z: '问句里的推测用 can' }] });
@@ -233,7 +234,7 @@ SCENES.fix = { ask: 'a3', async play(S) {
     { w: ['Does', 'he', 'can', 'swim?'], bad: 0, good: { 0: 'Can', 2: '' }, why: '疑问句把 can 提到最前面，不用 does。', no: '看看句子开头，can 的疑问句要请 does 吗？' },
     { w: ['He', 'can', 'swims.'], bad: 2, good: { 2: 'swim.' }, why: 'can 后面接动词原形，不加 s。' },
   ];
-  for (let n = 0; n < Q.length; n++) { S.bar(n / 4); await fixOne(S, n ? null : 'x0', Q[n]); await S.good('改对了', Q[n].why); }
+  for (let n = 0; n < Q.length; n++) { S.bar(n / 4); const first = await fixOne(S, n ? null : 'x0', Q[n]); await S.good('改对了', Q[n].why, null, first); }
   S.bar(.85);
   S.put({ full: true, rows: [['后面', '接动词原形'], ['自己', '不变形'], ['否定', '直接加 not'], ['疑问', '提到最前面']].map(k => ({ a: k[0], z: k[1] })) });
   await S.say('x1');

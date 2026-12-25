@@ -1,5 +1,5 @@
 /* 配音放在服务器上，进课堂后按顺序先下载好，念的时候不用等 */
-const { HOST } = require('./config');
+const { HOST } = require('./config'), Store = require('./store');
 const got = {};
 let job = 0;
 const url = (course, id) => `${HOST}/audio/${course}/${id}.mp3`;
@@ -18,6 +18,7 @@ module.exports = { prefetch, stop: () => { job++; }, src: (course, id) => got[`$
 let ok, no;
 module.exports.ding = right => {
   try { wx.vibrateShort({ type: right ? 'light' : 'medium' }); } catch (e) {}
+  if (Store.data.mute) return;
   if (!ok) { ok = wx.createInnerAudioContext(); ok.src = '/images/ok.wav'; no = wx.createInnerAudioContext(); no.src = '/images/no.wav'; }
   const a = right ? ok : no;
   a.stop(); a.play();

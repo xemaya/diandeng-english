@@ -1,27 +1,32 @@
 <template name="rich"><text class="rich"><text wx:for="{{s}}" wx:key="index" class="{{item.c}}">{{item.t}}</text></text></template>
+<template name="pal"><view class="pal {{mood}}"><image wx:if="{{me.photo}}" class="p-p" src="{{me.src}}" mode="aspectFill" /><image wx:if="{{!me.photo}}" class="p-b" src="{{me.part}}-b.svg" /><view wx:if="{{!me.photo}}" class="p-h"><image src="{{me.part}}-h.svg" /><image class="p-e" src="{{me.part}}-e.svg" /><image class="p-z" src="{{me.part}}-z.svg" /></view></view></template>
 
-<view class="lesson {{mode}} {{ask}}" style="--wall:{{wall}};--wall2:{{wall2}};--bar:{{bar}}px;--capw:{{capw}}px;--safe:{{safe}}px">
+<view class="lesson {{mode == 'lesson' ? 'taught' : mode}} {{ask}}" style="--wall:{{wall}};--wall2:{{wall2}};--bar:{{bar}}px;--capw:{{capw}}px;--safe:{{safe}}px">
   <view class="top" wx:if="{{mode != 'cover'}}">
     <view class="quit" aria-role="button" aria-label="退出" bindtap="quit"><image src="/images/x.svg" /></view>
-    <view class="prog {{part}}"><view style="width:{{prog}}%"></view></view>
+    <view class="prog"><view wx:for="{{segs}}" wx:key="index" class="sg {{item.c}}" style="flex:{{item.w}}"><view style="width:{{item.p}}%"></view></view></view>
+    <view class="snd" aria-role="switch" aria-label="声音" aria-checked="{{!mute}}" bindtap="sound"><image src="/images/sound{{mute ? '-off' : ''}}.svg" /></view>
   </view>
   <view class="tutor" wx:if="{{mode == 'lesson'}}" aria-role="button" aria-label="再听一遍" bindtap="replay">
     <view class="who"><image src="/images/teacher{{sp == 't' ? '-talk' : ''}}.svg" mode="widthFix" /><view class="mouth" wx:if="{{sp == 't'}}"></view></view>
     <view class="cap"><template is="rich" data="{{s: cap}}" /></view>
+    <view class="rep" wx:if="{{again}}"><image src="/images/again.svg" /></view>
   </view>
 
-  <scroll-view class="stage" scroll-y enhanced show-scrollbar="{{false}}" scroll-top="{{top}}" bindtap="skip">
-    <view class="scene in{{v.n % 2}} {{v.ask || ''}}" style="padding-bottom:{{pad > 118 ? pad : 118}}px">
+  <scroll-view class="stage" scroll-y enhanced show-scrollbar="{{false}}" scroll-top="{{top}}" scroll-with-animation="{{glide}}" bindtap="skip">
+    <view class="scene in{{v.n % 2}} {{v.ask || ''}}" style="{{v.deep ? 'padding-bottom:calc(' + v.deep + 'px + env(safe-area-inset-bottom))' : ''}}">
+      <view class="lead" style="{{lead < 0 ? '' : 'flex:0 0 ' + lead + 'px'}}"></view>
       <view class="back" wx:if="{{v.h1}}" aria-role="button" aria-label="返回" catchtap="quit"><image src="/images/back.svg" /></view>
       <view class="h1" wx:if="{{v.h1}}">{{v.h1}}</view>
       <view class="h2" wx:if="{{v.h2}}">{{v.h2}}</view>
 
-      <view class="score" wx:if="{{v.score}}"><view class="ava" style="background:{{v.me.bg}}"><image src="{{v.me.src}}" mode="aspectFill" /></view><view><view class="s-n">{{v.score}}</view>答对</view></view>
+      <view class="score" wx:if="{{v.score}}"><view class="hero {{me.photo}} {{v.party ? 'party' : ''}}"><template is="pal" data="{{me, mood: ''}}" /></view><view><view class="s-n">{{v.score}}</view>答对</view></view>
 
-      <view class="pts {{v.small || ''}}" wx:if="{{v.pts}}">
+      <view class="pts {{v.small || ''}} {{v.tap ? 'more' : ''}}" wx:if="{{v.pts}}">
         <view wx:for="{{v.pts}}" wx:key="k" class="pt {{item.ask}}" hover-class="{{v.tap ? 'dim' : ''}}" data-e="point" data-i="{{index}}" catchtap="ev">
           <text class="pt-n">{{item.name}}</text>
           <view class="pt-b" wx:if="{{item.w >= 0}}"><view style="width:{{item.w}}%"></view></view>
+          <image class="pt-m" wx:if="{{v.tap}}" src="/images/more.svg" />
         </view>
       </view>
 
@@ -63,14 +68,14 @@
         <view class="row" wx:for="{{v.rows}}" wx:key="a"><text class="b">{{item.a}}</text><text class="z">{{item.z}}</text><view class="e" wx:if="{{item.e}}">{{item.e}}</view></view>
       </view>
 
-      <view class="deck" wx:if="{{v.card || v.done}}">
+      <view class="deck {{v.demo ? 'demo' : ''}}" wx:if="{{v.card || v.done}}">
         <view class="under" wx:if="{{v.more}}"></view>
         <view class="flick {{v.card.cls}}" wx:if="{{v.card}}" style="{{v.card.css}}" data-e="card" catchtap="none" catchtouchstart="ts" catchtouchmove="tm" catchtouchend="te" catchtouchcancel="te">
           <view class="en"><template is="rich" data="{{s: v.card.s}}" /></view><view class="z" wx:if="{{v.card.z}}">{{v.card.z}}</view>
         </view>
         <view class="done en pop" wx:if="{{v.done}}"><template is="rich" data="{{s: v.done}}" /></view>
       </view>
-      <view class="sides" wx:if="{{v.sides}}">
+      <view class="sides {{v.demo ? 'demo' : ''}}" wx:if="{{v.sides}}">
         <view wx:for="{{v.sides}}" wx:key="index" class="side {{item.hot ? 'hot' : ''}}" aria-role="button" data-e="side" data-i="{{index}}" catchtap="ev">
           <text class="arrow">{{index ? '→' : '←'}}</text><view class="b"><template is="rich" data="{{s: item.a}}" /></view><view>{{item.z}}</view>
         </view>
@@ -95,14 +100,19 @@
         <view wx:for="{{v.words}}" wx:key="index" class="word {{item.cls}}" hover-class="down" aria-role="button" data-e="word" data-i="{{index}}" catchtap="ev"><template is="rich" data="{{s: item.s}}" /></view>
       </view>
 
-      <view class="q" wx:if="{{v.q}}"><view wx:for="{{v.q}}" wx:key="index"><template is="rich" data="{{s: item}}" /></view></view>
+      <view class="mate {{me.photo}}" wx:if="{{v.q}}" style="{{mate < 0 ? '' : 'flex:0 0 ' + mate + 'px;' + (mate < 26 ? 'visibility:hidden' : '')}}"><template is="pal" data="{{me, mood}}" /></view>
+      <view class="q" wx:if="{{v.q}}" style="{{qh ? 'min-height:' + qh + 'px' : ''}}"><view wx:for="{{v.q}}" wx:key="index"><template is="rich" data="{{s: item}}" /></view></view>
 
       <view class="opts" wx:if="{{v.opts}}">
         <view wx:for="{{v.opts}}" wx:key="index" class="opt {{item.st}}" hover-class="{{item.st ? '' : 'down'}}" aria-role="button" data-e="opt" data-i="{{index}}" catchtap="ev"><template is="rich" data="{{s: item.s}}" /><text class="z" wx:if="{{item.z}}">{{item.z}}</text></view>
       </view>
+      <view class="tail"></view>
     </view>
+    <view style="height:{{pad}}px"></view>
   </scroll-view>
 
+  <view class="bits" wx:if="{{v.party}}"><view wx:for="{{v.party}}" wx:key="index" class="bit {{item.c}}" style="left:{{item.x}}%;--r:{{item.r}}deg;animation-delay:{{item.d}}s"></view></view>
+  <view class="cheer {{me.photo}}" wx:if="{{cheer}}" style="bottom:{{cheer}}px"><view class="rise"><template is="pal" data="{{me, mood}}" /></view></view>
   <view class="foot {{foot.c}}" wx:if="{{foot}}">
     <view class="f-h" wx:if="{{foot.h}}">{{foot.h}}</view>
     <view class="f-p" wx:if="{{foot.p}}">{{foot.p}}</view>

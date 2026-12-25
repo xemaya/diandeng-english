@@ -2,7 +2,7 @@
   <view wx:for="{{list}}" wx:key="id" class="course {{item.pal ? 'now' : ''}}" hover-class="down" style="--wall:{{item.wall}};--wall2:{{item.wall2}}" aria-role="button" data-id="{{item.id}}" bindtap="open">
     <view class="no">{{item.no}}</view>
     <view class="mid"><view class="name">{{item.name}}</view>
-      <view class="bars" wx:if="{{item.bars}}"><view class="tube" wx:for="{{item.bars}}" wx:for-item="b" wx:key="c"><view class="{{b.c}}" style="width:{{b.w}}%"></view></view></view>
+      <view class="bars" wx:if="{{item.bars}}"><view class="tube" wx:for="{{item.bars}}" wx:for-item="b" wx:for-index="bi" wx:key="bi" style="flex:{{b.w}}"><view class="{{b.c}}" style="width:{{b.p}}%"></view></view></view>
     </view>
     <view class="seat pop {{me.photo}}" wx:if="{{item.pal && up}}"><view class="pal"><image wx:if="{{me.photo}}" class="p-p" src="{{me.src}}" mode="aspectFill" /><image wx:if="{{!me.photo}}" class="p-b" src="{{me.part}}-b.svg" /><view wx:if="{{!me.photo}}" class="p-h"><image src="{{me.part}}-h.svg" /><image class="p-e" src="{{me.part}}-e.svg" /><image class="p-z" src="{{me.part}}-z.svg" /></view></view></view>
     <view class="mark"><image wx:if="{{item.mark}}" src="/images/{{item.mark}}.svg" /></view>

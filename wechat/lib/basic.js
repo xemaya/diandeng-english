@@ -15,9 +15,9 @@ module.exports = function basicLesson(c) {
       const q = find.rounds[n];
       S.bar(n / 3);
       S.put({ ask: A[n], panes: q.s.map(s => ({ s: rich(s), z: '', gap: true })) });
-      await S.ask(`d${n}`, choose(S, find.names.map((name, i) => ({ t: name, ok: i === n, why: q.no[i] }))));
+      const first = await S.ask(`d${n}`, choose(S, find.names.map((name, i) => ({ t: name, ok: i === n, why: q.no[i] }))));
       S.set({ 'panes[0].z': q.zh[0], 'panes[1].z': q.zh[1], opts: null, chip: ASKS[A[n]].name + '？' });
-      await S.good('答对了', '', `d${n}r`);
+      await S.good('', '', `d${n}r`, first);
     }
   } };
 
@@ -34,7 +34,7 @@ module.exports = function basicLesson(c) {
   });
 
   SCENES.fix = { ask: 'a3', async play(S) {
-    for (let n = 0; n < fix.length; n++) { S.bar(n / fix.length); await fixOne(S, n ? null : 'x0', fix[n]); await S.good('改对了', fix[n].why); }
+    for (let n = 0; n < fix.length; n++) { S.bar(n / fix.length); const first = await fixOne(S, n ? null : 'x0', fix[n]); await S.good('改对了', fix[n].why, null, first); }
   } };
   SCENES.end = { mode: 'quiet', play: result };
 
