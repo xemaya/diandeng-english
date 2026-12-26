@@ -1,11 +1,28 @@
 /* 第 5 课：主谓一致 */
 const basicLesson = require('../lib/basic');
 module.exports = basicLesson({
+  /* 开头：课本上的一大片知识点，再问一句 */
+  HOOK: '你还在一条一条地背主谓一致的规则吗？一个词一条，一条一个说法，越背越乱。',
+  OLD: ['with', 'together with', 'as well as', 'except', 'and', 'both … and …', 'either … or …', 'neither … nor …', 'not only … but also …', 'there be', 'each', 'every', 'everyone', 'nobody', 'the number of', 'a number of', 'police', 'people', 'maths', 'news', 'family', 'class', 'two hundred yuan', 'ten minutes'],
   ASKS: {
-    a1: { name: '主语是谁' },
-    a2: { name: '算几个' },
-    a3: { name: '谁离得近' },
+    a1: { name: '主语是谁', hint: '先把附带的话拿掉' },
+    a2: { name: '算几个', hint: '算一个，还是算几个' },
+    a3: { name: '谁离得近', hint: '看挨着动词的那个' },
   },
+  /* 新的知识地图：归哪个问题，左边、右边，对应哪几道题。小结和学习报告都照着它出 */
+  MAP: [
+    ['a1', 'A with B', '跟 A 走', ['k1-0']],
+    ['a1', 'A of B、A on B', '跟 A 走', ['k1-1', 'k1-3']],
+    ['a1', 'nobody except …', '算一个', ['k1-2']],
+    ['a2', 'each、every', '算一个', ['k2-0']],
+    ['a2', 'maths、news', '算一个', ['k2-1']],
+    ['a2', 'the number of', '算一个', ['k2-2']],
+    ['a2', '一笔钱、一段时间', '算一个', ['k2-3']],
+    ['a3', 'neither … nor …', '看近的', ['k3-0']],
+    ['a3', 'either … or …', '看近的', ['k3-3']],
+    ['a3', 'there be', '看近的', ['k3-1']],
+    ['a3', 'both … and …', '算几个', ['k3-2']],
+  ],
   find: {
     names: ['真正的主语不一样', '一句算一个，一句算几个', '挨着动词的词不一样'],
     rounds: [

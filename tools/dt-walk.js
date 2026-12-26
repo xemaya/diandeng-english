@@ -26,7 +26,8 @@ async function lesson(id, limit) {
   wx.navigateTo({ url: '/pages/lesson/lesson?id=' + id });
   for (let i = 0; i < 50 && !(top().p && top().p.scene); i++) await nap(50);
   const page = top(), p = page.p; if (!p) return { id, crash: '没有进到课里' };
-  p.speed = 40;
+  if (wx.getStorageSync('diandeng-token')) { wx.navigateBack(); return { id, crash: '模拟器里登录着账号，先退出，别把测试记录写进去' }; }
+  p.speed = 40; Object.assign(p.state, { done: {}, ans: {}, re: 0 }); p.go('home'); /* 从没学过的样子开始 */
   let k = 0;
   while (top() === page && Date.now() - t0 < limit) {
     await nap(40);

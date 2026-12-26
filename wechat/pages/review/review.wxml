@@ -1,8 +1,28 @@
-<view class="page">
+<template name="rich"><text class="rich"><text wx:for="{{s}}" wx:key="index" class="{{item.c}}">{{item.t}}</text></text></template>
+
+<view class="page {{list.length ? '' : 'bare'}}" style="padding-top:{{under}}px">
   <view class="stack">
     <view class="seat {{me.photo}}"><view class="pop" wx:if="{{up}}" bindtap="hop"><view class="pal {{hop}}"><image wx:if="{{me.photo}}" class="p-p" src="{{me.src}}" mode="aspectFill" /><image wx:if="{{!me.photo}}" class="p-b" src="{{me.part}}-b.svg" /><view wx:if="{{!me.photo}}" class="p-h"><image src="{{me.part}}-h.svg" /><image class="p-e" src="{{me.part}}-e.svg" /><image class="p-z" src="{{me.part}}-z.svg" /></view></view></view></view>
-    <view class="count" wx:if="{{n}}"><view class="n">{{n}}</view>道错题</view>
-    <view class="count none" wx:else>今天没有错题</view>
+    <view class="count" wx:if="{{n}}"><text class="n">{{n}}</text>道今天复习</view>
+    <view class="count none" wx:elif="{{next}}"><view>今天不用复习</view><view class="sub">{{next.day}} {{next.n}} 道</view></view>
+    <view class="count none" wx:else>{{list.length ? '错题全过关了' : '还没有错题'}}</view>
   </view>
-  <view class="dock" wx:if="{{n}}"><view class="big sun" hover-class="down" aria-role="button" bindtap="start">开始</view></view>
+  <view class="big sun" wx:if="{{n}}" hover-class="down" aria-role="button" bindtap="start">开始</view>
+
+  <view class="les" wx:for="{{list}}" wx:key="id" style="border-color:{{item.wall}}" hover-class="dim" aria-role="button" data-id="{{item.id}}" bindtap="open">
+    <text class="nm">{{item.name}}</text><text class="lt">{{item.left ? item.left + ' 道没过关' : item.past + ' 道已过关'}}</text><image src="/images/more.svg" />
+  </view>
+
+  <view class="sheet" wx:if="{{sheet}}">
+    <view class="shade" bindtap="shut" catchtouchmove="none"></view>
+    <view class="card-up">
+      <view class="grab" bindtap="shut"></view>
+      <view class="s-h">{{sheet.name}}</view>
+      <view class="slip {{item.past ? 'past' : ''}}" wx:for="{{sheet.slips}}" wx:key="key">
+        <view class="s-q en"><view wx:for="{{item.s}}" wx:for-item="l" wx:for-index="i" wx:key="i"><template is="rich" data="{{s: l}}" /></view></view>
+        <view class="s-w"><text wx:if="{{item.pick}}" class="s-p">{{item.pick}}</text><text>{{item.why}}</text></view>
+        <view class="s-d">{{item.past ? '已过关' : item.when + '再考'}}</view>
+      </view>
+    </view>
+  </view>
 </view>

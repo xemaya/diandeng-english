@@ -1,11 +1,27 @@
 /* 第 1 课：时态 */
 const basicLesson = require('../lib/basic');
 module.exports = basicLesson({
+  /* 开头：课本上的一大片知识点，再问一句 */
+  HOOK: '你还在一个时态一个时态地背公式吗？名字多，标志词也多，一做题就混。',
+  OLD: ['一般现在时', '一般过去时', '一般将来时', '现在进行时', '过去进行时', '现在完成时', '过去完成时', '过去将来时', 'do / does', 'did', 'will do', 'be going to do', 'am / is / are doing', 'was / were doing', 'have / has done', 'had done', 'every day', 'yesterday', 'ago', 'since', 'for', 'so far', 'already', 'yet', 'just now'],
   ASKS: {
-    a1: { name: '什么时候' },
-    a2: { name: '做完没有' },
-    a3: { name: '和现在有关吗' },
+    a1: { name: '什么时候', hint: '平时、过去，还是以后' },
+    a2: { name: '做完没有', hint: '还在做，还是做完了' },
+    a3: { name: '和现在有关吗', hint: '只说过去，还是影响到现在' },
   },
+  /* 新的知识地图：归哪个问题，左边、右边，对应哪几道题。小结和学习报告都照着它出 */
+  MAP: [
+    ['a1', '平时一直这样', 'do / does', ['k1-0']],
+    ['a1', '过去', 'did', ['k1-1']],
+    ['a1', '还没发生', 'will do', ['k1-2']],
+    ['a1', 'if 后面说将来', 'do / does', ['k1-3']],
+    ['a2', '此刻正在做', 'am / is / are doing', ['k2-0', 'k2-3']],
+    ['a2', '过去某一刻正在做', 'was / were doing', ['k2-1']],
+    ['a2', '已经做完', 'have / has done', ['k2-2']],
+    ['a3', '写明了过去时间', 'did', ['k3-3']],
+    ['a3', '从过去连到现在', 'have / has done', ['k3-0', 'k3-1']],
+    ['a3', '去了没回来', 'has gone to', ['k3-2']],
+  ],
   find: {
     names: ['时间不一样', '做完没做完不一样', '和现在的关系不一样'],
     rounds: [

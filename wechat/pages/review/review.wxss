@@ -1,9 +1,14 @@
 page{background:#176B70}
-.page{height:100vh;display:flex;align-items:center;justify-content:center;position:relative}
-.stack{position:relative;width:236px;margin-bottom:20px}
-.seat{position:relative;width:168px;height:168px;margin:0 auto -57px}.seat.photo{width:112px;height:112px;margin-bottom:-26px}
+.page{min-height:100vh;padding:0 var(--gut) 24px}
+.bare{display:flex;flex-direction:column;align-items:center;justify-content:center}.bare .stack{margin-bottom:96px}
+.stack{position:relative;width:250px;margin:0 auto 22px}
+.seat{position:relative;width:148px;height:148px;margin:0 auto -50px}.seat.photo{width:104px;height:104px;margin-bottom:-24px}
 .pop{width:100%;height:100%}.hop{transform:translateY(-16px)}.hop .p-e{animation:none;opacity:0}.hop .p-z{animation:none;opacity:1}
-.count{position:relative;padding:18px 0 24px;background:#fff;border-radius:16px;box-shadow:0 7px 0 #0E4F55;text-align:center;font-size:22px;font-weight:600;line-height:1.3}
-.n{font:600 104px/1.05 var(--en)}
-.none{padding:34px 0 36px}
-.dock{position:absolute;left:var(--gut);right:var(--gut);bottom:22px}
+.count{position:relative;display:flex;align-items:baseline;justify-content:center;padding:8px 0 14px;background:#fff;border-radius:16px;box-shadow:0 7px 0 #0E4F55;text-align:center;font-size:21px;font-weight:600;line-height:1.3}
+.n{margin-right:10px;font:600 72px/1.1 var(--en)}
+.none{display:block;padding:26px 0 28px}.sub{margin-top:4px;font-size:17px;font-weight:400;color:var(--dim)}
+.les{display:flex;align-items:center;margin-top:12px;padding:15px 12px 15px 16px;background:#fff;border-radius:8px;border-left:10px solid}.les.dim{background:#FFF1ED}.big+.les{margin-top:30px}
+.nm{flex:1;font-size:20px;font-weight:600;line-height:1.4}.lt{margin-right:6px;font-size:16px;color:var(--dim)}.les image{width:24px;height:24px}
+.s-h{margin-bottom:12px;font-size:28px;font-weight:600;line-height:1.2}
+.card-up .slip{margin-bottom:12px;background:#FFF1ED}.card-up .past{background:#EEF6F0}
+.s-w{padding-bottom:4px}.s-d{padding:0 14px 12px;font-size:15px;font-weight:600}.past .s-d{color:var(--ok)}

@@ -181,7 +181,8 @@ document.addEventListener('visibilitychange', () => { const p = cur(); if (docum
 MP.req0 = n => load(n); window.$ = $; window.$$ = $$;
 if (/demo/.test(location.hash)) {
   const St = load('lib/store'), C = load('lib/courses'), t = St.today(), at = Date.now(); Object.assign(St.data, { lessons: {}, review: {}, asked: 1, days: [t - 9, t - 8, t - 6, t - 3, t - 2, t - 1] });
-  const fill = (id, upto, wrong, only) => { const c = C[id], L = St.lesson(id), o = c.PARTS.flatMap(p => p.ids), n = o.indexOf(upto); o.slice(0, n < 0 ? o.length : n).forEach(i => L.done[i] = at); Object.keys(c.BANK).forEach(k => { if (!only || only.includes(k)) c.BANK[k].forEach((_, i) => { const q = `${k}-${i}`, ok = !wrong.includes(q); L.ans[q] = { ok, at }; if (!ok) St.data.review[`${id}/${q}`] = { step: 0, due: t, at }; }); }); };
-  fill('tense', '', ['k3-2']); fill('passive', 'sort3', ['k1-2', 'k2-0'], ['k1', 'k2']); fill('modal', 'push', ['k1-3', 'k2-1'], ['k1', 'k5', 'k2']); St.save();
+  const fill = (id, upto, wrong, only) => { const c = C[id], L = St.lesson(id), o = c.PARTS.flatMap(p => p.ids), n = o.indexOf(upto); o.slice(0, n < 0 ? o.length : n).forEach(i => L.done[i] = at); Object.keys(c.BANK).forEach(k => { if (!only || only.includes(k)) c.BANK[k].forEach((_, i) => { const q = `${k}-${i}`, ok = !wrong.includes(q); L.ans[q] = { ok, at }; if (!ok) St.data.review[`${id}/${q}`] = { step: 0, due: t, at, pick: _.o[1], n: 1 }; }); }); };
+  fill('tense', '', ['k3-2']); fill('passive', 'sort3', ['k1-2', 'k2-0'], ['k1', 'k2']); fill('modal', 'push', ['k1-3', 'k2-1'], ['k1', 'k5', 'k2']);
+  Object.assign(St.data.review, { 'tense/k1-3': { step: 1, due: t + 2, at, pick: 'will rain', n: 1 }, 'tense/k2-1': { step: 2, due: 0, at, pick: 'am taking', n: 2 } }); St.save();
 }
 tab(cfg.pages[0]);

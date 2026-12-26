@@ -104,7 +104,7 @@ class Player {
     const on = () => tok === this.run;
     const live = f => (...a) => (on() ? f(...a) : never());
     const hold = p => p.then(v => (on() ? v : never()));
-    const press = () => hold(new Promise(r => { this.h.big = r; })).then(() => { delete this.h.big; this.hush(); this.foot(); });
+    const press = () => hold(new Promise(r => { this.h.big = () => r('big'); this.h.alt = () => r('alt'); })).then(w => { delete this.h.big; delete this.h.alt; this.hush(); this.foot(); return w; });
     const S = {
       p: this, c, arg, state: this.state, lesson: this.lesson, h: this.h, rich, live: on,
       get v() { return page.data.v; },
@@ -121,7 +121,8 @@ class Player {
       bar: live(f => page.setData({ segs: this.bar(id, f) })),
       hint: live(t => { voice.ding(false); page.setData({ mood: page.data.mood === 'oops0' ? 'oops1' : 'oops0' }); this.foot({ c: 'bad', p: t }); }),
       clear: live(() => this.foot()),
-      next: live((label = '继续') => { this.foot({ c: 'plain', b: label }); return press(); }),
+      /* 等用户点大按钮；alt 是下面另一个次要的按钮。返回点了哪个 */
+      next: live((label = '继续', alt = '') => { this.foot({ c: 'plain', b: label, b2: alt }); return press(); }),
       /* 答对：绿色条，一句话说清为什么，同时老师讲解。first 是 false 说明前面点错过，换成黄色条 */
       good: live((h, p = '', rid, first = true) => {
         voice.ding(true); page.setData({ mood: first ? 'yay' : 'fine' });

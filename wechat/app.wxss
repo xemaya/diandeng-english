@@ -29,3 +29,11 @@ image{display:block}
 @keyframes p-e{0%,11.9%,14%,46.9%,49%,50.9%,53%,82.9%,85%,100%{opacity:1}12%,13.9%,47%,48.9%,51%,52.9%,83%,84.9%{opacity:0}16%,42%,54%,80%{transform:none}21%,37%{transform:translateX(-2%)}59%,75%{transform:translateX(2%)}}
 @keyframes p-z{0%,11.9%,14%,46.9%,49%,50.9%,53%,82.9%,85%,100%{opacity:0}12%,13.9%,47%,48.9%,51%,52.9%,83%,84.9%{opacity:1}}
 .pal .p-p{border-radius:50%;border:4px solid #fff;box-sizing:border-box;animation:p-h 7s ease-in-out infinite}
+
+/* 知识点一行、错题一张：上课和错题本都用 */
+.lf{display:flex;align-items:flex-start;padding:10px 14px}.lf+.lf{border-top:1px solid #F0E4E0}.lf image{width:22px;height:22px;margin:2px 11px 0 0;flex:none}
+.l-t{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;font-size:17px;line-height:1.5}.l-a{margin-right:12px}.l-b{font-family:var(--en);font-weight:600}.l-s{width:100%;font-size:15px;color:var(--dim)}
+.un .l-t{color:var(--dim)}
+.slip{background:#fff;border-radius:8px;overflow:hidden}
+.s-q{padding:4px 14px 0;font-weight:600;font-size:18px;line-height:1.5}.slip>.s-q:first-child{padding-top:12px}.s-q .u{display:inline;min-width:0;color:var(--ok);border-bottom:2px solid var(--ok);padding:0 2px}
+.s-w{padding:4px 14px 13px;font-size:16px;line-height:1.5;color:var(--dim)}.s-p{margin-right:9px;color:var(--no);text-decoration:line-through;font-family:var(--en);font-weight:600}

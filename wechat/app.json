@@ -5,7 +5,7 @@
     "color": "#74525C", "selectedColor": "#2B1320", "backgroundColor": "#ffffff", "borderStyle": "white",
     "list": [
       { "pagePath": "pages/learn/learn", "text": "上课", "iconPath": "images/tab-learn.png", "selectedIconPath": "images/tab-learn-on.png" },
-      { "pagePath": "pages/review/review", "text": "复习", "iconPath": "images/tab-review.png", "selectedIconPath": "images/tab-review-on.png" },
+      { "pagePath": "pages/review/review", "text": "错题本", "iconPath": "images/tab-review.png", "selectedIconPath": "images/tab-review-on.png" },
       { "pagePath": "pages/me/me", "text": "我的", "iconPath": "images/tab-me.png", "selectedIconPath": "images/tab-me-on.png" }
     ]
   },

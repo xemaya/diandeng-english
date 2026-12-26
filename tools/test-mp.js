@@ -26,6 +26,19 @@ Store.answer('tense', 'k1-0', false); assert.deepStrictEqual(Store.due(), ['tens
 Store.answer('tense', 'k1-0', true, true); assert.deepStrictEqual(Store.due(), []); t = day + 2; assert.deepStrictEqual(Store.due(), ['tense/k1-0']);
 Store.answer('tense', 'k1-0', true, true); t = day + 9; assert.deepStrictEqual(Store.due(), []); Store.answer('tense', 'k1-0', false); assert.strictEqual(Store.due().length, 1);
 
+/* 错题本：记下选了什么，改对、过关以后也还在；报告和小结从同一份记录里出 */
+const R = require(W + '/lib/report');
+Store.clear(); t = day;
+Store.answer('modal', 'k3-0', false, false, "mustn't"); Store.answer('modal', 'k3-1', true); Store.answer('modal', 'k3-2', true); Store.answer('modal', 'k3-3', true);
+let r = R.section('modal', ['k3']); assert.strictEqual(r.right, 3); assert.strictEqual(r.all, 4); assert.strictEqual(r.slips.length, 1); assert.strictEqual(r.slips[0].pick, "mustn't"); assert(r.slips[0].why.includes('不许今天写完')); assert(!r.ok.some(x => x.b === "needn't"));
+r = R.report('modal'); assert.deepStrictEqual([r.right, r.all, r.wrong, r.past, r.due], [3, 4, 1, 0, '今天']); assert.deepStrictEqual(r.todo, ['k3-0']);
+Store.answer('modal', 'k3-0', true); r = R.report('modal'); assert.deepStrictEqual([r.right, r.wrong, r.due, r.todo.length], [3, 1, '后天', 0]); assert.strictEqual(r.map[1].list.find(x => x.b === "needn't").st, 're'); assert.deepStrictEqual(R.book().next, { day: '后天', n: 1 });
+t = day + 2; Store.answer('modal', 'k3-0', true, true); r = R.report('modal'); assert.deepStrictEqual([r.right, r.wrong, r.past], [3, 1, 1]); assert.strictEqual(R.slips('modal')[0].pick, "mustn't"); assert.strictEqual(R.book().list[0].past, 1); assert.strictEqual(R.book().next, null);
+/* 旧记录没有 pick，也能出报告；学完的人不会因为课里加了新的几屏变成没学完 */
+Store.data.review['tense/k1-1'] = { step: 0, due: t, at: T }; assert.strictEqual(R.slips('tense')[0].pick, ''); assert(R.slips('tense')[0].why);
+Store.lesson('tense').done = { find: T, sort1: T }; assert.strictEqual(Store.stat('tense').next, 'quiz1'); Store.lesson('tense').done.end = T; assert(Store.stat('tense').finished); assert(Store.stat('tense').segs.every(x => x.p === 100));
+Store.clear(); t = day;
+
 /* 题库：四个不同选项，空格数对得上，提示对得上选项，有解释；场景和台词都存在 */
 const bad = [];
 OPEN.forEach(({ id }) => {
@@ -35,6 +48,10 @@ OPEN.forEach(({ id }) => {
     if (q.o.length !== 4 || new Set(q.o).size !== 4) bad.push(at + ' 选项'); if (q.o.some(o => o.split('; ').length !== n)) bad.push(at + ' 空格数');
     Object.keys(q.bad || {}).forEach(o => { if (!q.o.slice(1).includes(o)) bad.push(at + ' 提示对不上 ' + o); }); if (!q.why) bad.push(at + ' 没有解释');
   });
+  /* 知识地图：每道题正好归一条，每条都有题；每个问题有提示语 */
+  const on = c.MAP.reduce((a, m) => a.concat(m[3]), []), qs = Object.keys(c.BANK).reduce((a, k) => a.concat(c.BANK[k].map((_, i) => `${k}-${i}`)), []);
+  if (on.slice().sort().join() !== qs.sort().join()) bad.push(`${id} 地图和题目对不上`); c.MAP.forEach(m => { if (!c.ASKS[m[0]] || !m[1] || !m[2] || !m[3].length) bad.push(`${id} 地图 ${m[1]}`); });
+  Object.keys(c.ASKS).forEach(k => { if (!c.ASKS[k].hint) bad.push(`${id} ${k} 没有提示`); }); if (new Set(c.OLD).size !== c.OLD.length) bad.push(id + ' 开头有重复'); if (!c.LINES.o0 || !c.LINES.o1) bad.push(id + ' 没有开头的话');
   c.PARTS.forEach(p => p.ids.forEach(s => { if (!c.SCENES[s]) bad.push(`${id} 没有场景 ${s}`); }));
   Object.keys(c.VOICE || {}).forEach(v => { if (!c.LINES[v]) bad.push(`${id} 多余配音 ${v}`); if (!fs.existsSync(path.join(__dirname, `../audio/${id}/${v}.mp3`))) bad.push(`${id} 没有音频 ${v}`); });
 });

@@ -19,13 +19,13 @@ const Store = {
   /* 再学一遍：场景从头来，答题记录留着 */
   again(id) { const l = this.lesson(id); l.done = {}; l.re = now(); this.save(); },
 
-  /* 记一次答题。答错的进复习，改对以后隔两天再考一次，再对才算过（step 2） */
-  answer(id, qid, ok, reviewing) {
+  /* 记一次答题。答错的进错题本，记下选了什么（pick）、错过几次（n）；改对以后隔两天再考一次，再对才算过关（step 2），记录一直留着 */
+  answer(id, qid, ok, reviewing, pick) {
     const d = this.data, key = `${id}/${qid}`, t = this.today(), r = d.review[key], at = now();
     this.lesson(id).ans[qid] = { ok, at };
-    if (!ok) d.review[key] = { step: 0, due: t, at };
-    else if (r && r.step === 0) d.review[key] = { step: 1, due: t + 2, at };
-    else if (r && r.step === 1 && reviewing) d.review[key] = { step: 2, due: 0, at };
+    if (!ok) d.review[key] = { step: 0, due: t, at, pick: pick || '', n: ((r && r.n) || (r ? 1 : 0)) + 1 };
+    else if (r && r.step === 0) d.review[key] = Object.assign({}, r, { step: 1, due: t + 2, at });
+    else if (r && r.step === 1 && reviewing) d.review[key] = Object.assign({}, r, { step: 2, due: 0, at });
     if (!d.days.includes(t)) d.days.push(t);
     this.save();
   },
@@ -35,12 +35,13 @@ const Store = {
   stat(id) {
     const c = require('./courses')[id], s = this.data.lessons[id] || { done: {}, ans: {} };
     const right = k => c.BANK[k].filter((_, i) => (s.ans[`${k}-${i}`] || {}).ok).length, groups = Object.keys(c.POINTS);
-    const next = c.PARTS.reduce((a, p) => a.concat(p.ids), []).find(i => !s.done[i]);
+    /* 看过报告就算学完；以后课里加了新的几屏，不会让学完的人又变成没学完 */
+    const order = c.PARTS.reduce((a, p) => a.concat(p.ids), []), end = !!s.done.end, next = end ? undefined : order[Math.max(...order.map((x, i) => (s.done[x] ? i : -1))) + 1];
     const sum = f => groups.reduce((n, k) => n + f(k), 0);
     return {
       all: sum(k => c.BANK[k].length), lit: sum(right), next, finished: !next,
       begun: Object.keys(s.done).length > 0 || Object.keys(s.ans).length > 0,
-      share: k => right(k) / c.BANK[k].length, segs: segs(c, i => (s.done[i] ? 1 : 0)),
+      share: k => right(k) / c.BANK[k].length, segs: segs(c, i => (end || order.indexOf(i) < order.indexOf(next) ? 1 : 0)),
     };
   },
   totals() {

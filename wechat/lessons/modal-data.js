@@ -8,6 +8,8 @@ const ASKS = {
 
 /* 讲解稿。v: t 老师（灵心） / s 同学（鲁风）。scene 相同、声音相同的几句一次合成，再按句切开。 */
 const LINES = {
+  o0: { scene: 'intro', v: 't', text: '你还在一个词一个词地背情态动词吗？词多，意思又杂，背了这个，忘了那个。' },
+  o1: { scene: 'intro', v: 't', text: '换个学法。碰到一句话，只问三个问题：它想说啥？话说几分满？形式怎么用？' },
 
   d1: { scene: 'find', v: 't', text: '先看这一对。两句里都有 can，它们差在哪儿？' },
   d1r: { scene: 'find', v: 't', text: '对。第一句说的是，我会游泳。第二句问的是，我可以用你的笔吗？同一个词，想说的事不一样。这就是第一问：它想说啥。' },
@@ -88,6 +90,29 @@ const LINES = {
   z0: { scene: 'end', v: 't', text: '三个问题都学完了，现在放在一起练。每道题，先问它想说啥，再看话说几分满，最后查一查形式。' },
 };
 
+/* 开头铺满一屏的，课本上的知识点 */
+const OLD = ['can 能、会', 'can 可以', 'can 可能', 'could 过去会', 'could 可以吗', 'may 可以', 'may 也许', 'might 或许', 'must 必须', 'must 一定', 'have to 不得不', 'need 需要', 'needn\'t 不必', 'mustn\'t 不许', 'should 应该', 'ought to 应该', 'would 愿意', 'shall 要不要', 'used to 过去常常', 'had better 最好', 'dare 敢'];
+
+/* 新的知识地图：归哪个问题，左边、右边，对应哪几道题。小结和学习报告都照着它出 */
+const MAP = [
+    ['a1', '答应 Could you…?', '用 can', ['k1-0']],
+    ['a1', '过去会', 'could', ['k1-1']],
+    ['a1', '请求许可', 'May I…?', ['k2-0', 'final-3']],
+    ['a1', '客气地邀请', 'Would you like…?', ['k5-0']],
+    ['a1', '过去常常', 'used to', ['k5-1']],
+    ['a1', '最好', 'had better', ['k5-2']],
+    ['a2', '一定', 'must', ['k3-3', 'k1-2', 'final-0']],
+    ['a2', '也许、或许', 'may、might', ['k2-2', 'k2-3']],
+    ['a2', '不可能', 'can\'t', ['k1-3', 'final-2']],
+    ['a2', '不许', 'mustn\'t', ['k3-2', 'k2-1']],
+    ['a2', '不必', 'needn\'t', ['k3-0', 'k4-1', 'final-1']],
+    ['a2', '情况逼着', 'have to', ['k3-1']],
+    ['a2', '答 Need I…?', '用 must', ['k4-0']],
+    ['a3', 'should 后面', '动词原形', ['k4-2']],
+    ['a3', 'ought to', 'to 不能丢', ['k4-3']],
+    ['a3', 'dare 的否定', 'dare not', ['k5-3']],
+  ];
+
 const POINTS = {
   k1: { ask: 'a1', name: 'can / could', core: ['能力：会、能。I can swim.', '请求许可：可以。Can I use your pen?', '疑问句里的推测：会是……吗？Can it be Tom?', 'could：过去会，或者现在更客气地请求'], easy: ['答应 Could you…? 用 can，不用 could', '有 when I was five 这类过去时间，could 才是“过去会”', '听到 Can I…? 别答 I can，人家是在请求许可'] },
   k2: { ask: 'a2', name: 'may / might', core: ['请求许可：May I…?', '把握不大的推测：may 也许，might 或许', 'might 的可能性更小，语气也更委婉'], easy: ['没有把握，就不要用 must 说成“一定”', 'May I…? 要拒绝，用 mustn’t 或 can’t，不用 needn’t', '推测“不可能”用 can’t，不用 mustn’t'] },
@@ -136,11 +161,13 @@ const BANK = {
   ],
 };
 const PARTS = [
-  { name: '开场', ids: ['find'] },
-  { name: ASKS.a1.name, ask: 'a1', ids: ['intent', 'reply', 'could', 'four', 'quiz1'] },
-  { name: ASKS.a2.name, ask: 'a2', ids: ['window', 'push', 'not', 'answer', 'quiz2'] },
-  { name: ASKS.a3.name, ask: 'a3', ids: ['blocks', 'semi', 'fix', 'quiz3'] },
+  { name: '开场', ids: ['intro', 'find'] },
+  { name: ASKS.a1.name, ask: 'a1', ids: ['intent', 'reply', 'could', 'four', 'quiz1', 'sum1'] },
+  { name: ASKS.a2.name, ask: 'a2', ids: ['window', 'push', 'not', 'answer', 'quiz2', 'sum2'] },
+  { name: ASKS.a3.name, ask: 'a3', ids: ['blocks', 'semi', 'fix', 'quiz3', 'sum3'] },
   { name: '合起来练', ids: ['quiz4', 'redo', 'end'] },
 ];
-const VOICE = {"d1": 4.07, "d1r": 11.35, "d2": 2.52, "d2r": 8.18, "d3": 2.46, "d3r": 6.88, "i0": 13.36, "i1": 1.19, "i2": 1.52, "i3": 1.52, "i4": 1.38, "i5": 1.38, "i9": 8.31, "c0": 4.36, "c1": 2.16, "c1r": 10.49, "c2": 3.09, "c2r": 7.7, "f0": 9.43, "f1": 9.26, "f2": 4.98, "f3": 2.6, "g0": 2.28, "g1": 1.96, "g2": 2.12, "g3": 1.8, "g4": 2.2, "g9": 5.44, "p0": 9.64, "p1": 2.16, "p1r": 5.44, "p2": 3.4, "p2r": 4.86, "p3": 3.38, "p3r": 5.44, "p4": 3.74, "p4r": 8.19, "p5": 7.73, "h0": 11.69, "h1": 3.63, "n0": 10.52, "n1": 4.45, "q0": 6.91, "q1": 1.95, "q1r": 8.52, "q2": 1.29, "q2r": 5.27, "q3": 2.01, "q3r": 4.42, "b0": 8.48, "b1": 5.1, "b1n": 2.27, "b2": 2.15, "b2q": 2.67, "b3": 5.14, "e0": 6.84, "e1": 2.57, "e1n": 1.42, "e2": 2.28, "e2q": 1.17, "e3": 6.12, "x0": 5.01, "x1": 7.45, "z0": 9.54};
-module.exports = { ASKS, LINES, POINTS, BANK, PARTS, VOICE };
+const VOICE = {"o0": 6.66, "o1": 6.57, "d1": 4.07, "d1r": 11.35, "d2": 2.52, "d2r": 8.18, "d3": 2.46, "d3r": 6.88, "i0": 13.36, "i1": 1.19, "i2": 1.52, "i3": 1.52, "i4": 1.38, "i5": 1.38, "i9": 8.31, "c0": 4.36, "c1": 2.16, "c1r": 10.49, "c2": 3.09, "c2r": 7.7, "f0": 9.43, "f1": 9.26, "f2": 4.98, "f3": 2.6, "g0": 2.28, "g1": 1.96, "g2": 2.12, "g3": 1.8, "g4": 2.2, "g9": 5.44, "p0": 9.64, "p1": 2.16, "p1r": 5.44, "p2": 3.4, "p2r": 4.86, "p3": 3.38, "p3r": 5.44, "p4": 3.74, "p4r": 8.19, "p5": 7.73, "h0": 11.69, "h1": 3.63, "n0": 10.52, "n1": 4.45, "q0": 6.91, "q1": 1.95, "q1r": 8.52, "q2": 1.29, "q2r": 5.27, "q3": 2.01, "q3r": 4.42, "b0": 8.48, "b1": 5.1, "b1n": 2.27, "b2": 2.15, "b2q": 2.67, "b3": 5.14, "e0": 6.84, "e1": 2.57, "e1n": 1.42, "e2": 2.28, "e2q": 1.17, "e3": 6.12, "x0": 5.01, "x1": 7.45, "z0": 9.54};
+/* 念 o1 时画面跟着走，毫秒：收走旧知识点，三个问题一个个出来。重配 o1 要跟着改 */
+const BEAT = [1700, 3250, 4300, 5600];
+module.exports = { ASKS, OLD, BEAT, MAP, LINES, POINTS, BANK, PARTS, VOICE };

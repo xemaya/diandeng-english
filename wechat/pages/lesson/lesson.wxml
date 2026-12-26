@@ -1,4 +1,5 @@
 <template name="rich"><text class="rich"><text wx:for="{{s}}" wx:key="index" class="{{item.c}}">{{item.t}}</text></text></template>
+<template name="slip"><view class="s-q en"><view wx:for="{{x.s}}" wx:for-item="l" wx:key="index"><template is="rich" data="{{s: l}}" /></view></view><view class="s-w"><text wx:if="{{x.pick}}" class="s-p">{{x.pick}}</text><text>{{x.why}}</text></view></template>
 <template name="pal"><view class="pal {{mood}}"><image wx:if="{{me.photo}}" class="p-p" src="{{me.src}}" mode="aspectFill" /><image wx:if="{{!me.photo}}" class="p-b" src="{{me.part}}-b.svg" /><view wx:if="{{!me.photo}}" class="p-h"><image src="{{me.part}}-h.svg" /><image class="p-e" src="{{me.part}}-e.svg" /><image class="p-z" src="{{me.part}}-z.svg" /></view></view></template>
 
 <view class="lesson {{mode == 'lesson' ? 'taught' : mode}} {{ask}}" style="--wall:{{wall}};--wall2:{{wall2}};--bar:{{bar}}px;--capw:{{capw}}px;--safe:{{safe}}px">
@@ -18,9 +19,12 @@
       <view class="lead" style="{{lead < 0 ? '' : 'flex:0 0 ' + lead + 'px'}}"></view>
       <view class="back" wx:if="{{v.h1}}" aria-role="button" aria-label="返回" catchtap="quit"><image src="/images/back.svg" /></view>
       <view class="h1" wx:if="{{v.h1}}">{{v.h1}}</view>
-      <view class="h2" wx:if="{{v.h2}}">{{v.h2}}</view>
+      <view class="h2" wx:if="{{v.h2}}"><text>{{v.h2}}</text><text class="cnt" wx:if="{{v.count}}">{{v.count}}</text></view>
 
-      <view class="score" wx:if="{{v.score}}"><view class="hero {{me.photo}} {{v.party ? 'party' : ''}}"><template is="pal" data="{{me, mood: ''}}" /></view><view><view class="s-n">{{v.score}}</view>答对</view></view>
+      <view class="old {{v.gone ? 'gone' : ''}}" wx:if="{{v.old}}"><view wx:for="{{v.old}}" wx:key="*this" style="animation-delay:{{index * 70}}ms">{{item}}</view></view>
+
+      <view class="score" wx:if="{{v.score}}"><view class="hero {{me.photo}} {{v.party ? 'party' : ''}}"><template is="pal" data="{{me, mood: ''}}" /></view><view><view class="s-n">{{v.score}}</view>{{v.unit}}<view class="note" wx:if="{{v.note}}">{{v.note}}</view></view></view>
+      <view class="note" wx:if="{{v.note && !v.score}}">{{v.note}}</view>
 
       <view class="pts {{v.small || ''}} {{v.tap ? 'more' : ''}}" wx:if="{{v.pts}}">
         <view wx:for="{{v.pts}}" wx:key="k" class="pt {{item.ask}}" hover-class="{{v.tap ? 'dim' : ''}}" data-e="point" data-i="{{index}}" catchtap="ev">
@@ -30,8 +34,22 @@
         </view>
       </view>
 
-      <view class="three" wx:if="{{v.three}}">
-        <view wx:for="{{v.three}}" wx:key="c" class="{{item.c}}"><view class="b">{{item.a}}</view><view>{{item.z}}</view></view>
+      <!-- 小结里的错题：知识点、句子、选了什么、为什么不对 -->
+      <view class="slip" wx:for="{{v.slips}}" wx:key="key">
+        <view class="lf"><image src="/images/i-no.svg" /><view class="l-t"><text class="l-a">{{item.a}}</text><text class="l-b">{{item.b}}</text></view></view>
+        <template is="slip" data="{{x: item}}" />
+      </view>
+      <!-- 知识地图 -->
+      <view class="m-g {{g.ask}}" wx:for="{{v.map}}" wx:for-item="g" wx:key="ask">
+        <view class="m-h" wx:if="{{g.name}}">{{g.name}}</view>
+        <view class="lf {{item.st}}" wx:for="{{g.list}}" wx:key="id" data-e="leaf" data-i="{{item.id}}" catchtap="ev">
+          <image src="/images/i-{{item.st}}.svg" />
+          <view class="l-t"><text class="l-a">{{item.a}}</text><text class="l-b">{{item.b}}</text><view class="l-s" wx:if="{{item.sub}}">{{item.sub}}</view></view>
+        </view>
+      </view>
+
+      <view class="three {{v.slow ? 'slow' : ''}}" wx:if="{{v.three}}">
+        <view wx:for="{{v.three}}" wx:key="c" class="{{item.c}}" style="animation-delay:{{item.d || 0}}ms"><view class="b">{{item.a}}</view><view>{{item.z}}</view></view>
       </view>
 
       <view class="tom" wx:if="{{v.tom}}" data-mode="{{v.tom}}">
@@ -117,6 +135,7 @@
     <view class="f-h" wx:if="{{foot.h}}">{{foot.h}}</view>
     <view class="f-p" wx:if="{{foot.p}}">{{foot.p}}</view>
     <view class="big" wx:if="{{foot.b}}" hover-class="down" aria-role="button" data-e="big" catchtap="ev">{{foot.b}}</view>
+    <view class="alt" wx:if="{{foot.b2}}" aria-role="button" data-e="alt" catchtap="ev">{{foot.b2}}</view>
   </view>
 
   <view class="sheet {{sheet.ask}}" wx:if="{{sheet}}">
@@ -124,6 +143,7 @@
     <view class="card-up">
       <view class="grab" bindtap="shut"></view>
       <view class="s-h">{{sheet.name}}</view>
+      <view class="slip" wx:for="{{sheet.slips}}" wx:key="key"><template is="slip" data="{{x: item}}" /></view>
       <view class="li" wx:for="{{sheet.core}}" wx:key="index">{{item}}</view>
       <view class="s-t">易错</view>
       <view class="li easy" wx:for="{{sheet.easy}}" wx:key="index">{{item}}</view>

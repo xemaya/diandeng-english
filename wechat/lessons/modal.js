@@ -1,6 +1,6 @@
 /* 第 3 课：情态动词，每一屏怎么演。文字和题目在 modal-data.js */
-const { ASKS, LINES, POINTS, BANK, PARTS, VOICE } = require('./modal-data');
-const { choose, swipe, fixOne, quiz, ids, result, baseScenes, shuffle, rich } = require('../lib/play');
+const { ASKS, OLD, BEAT, MAP, LINES, POINTS, BANK, PARTS, VOICE } = require('./modal-data');
+const { choose, swipe, fixOne, quiz, ids, result, recap, baseScenes, shuffle, rich } = require('../lib/play');
 const voice = require('../lib/voice');
 const SCENES = baseScenes();
 
@@ -244,6 +244,9 @@ SCENES.fix = { ask: 'a3', async play(S) {
 SCENES.quiz1 = { ask: 'a1', mode: 'quizzing', play: S => quiz(S, ids(S.c, 'k1', 'k5')) };
 SCENES.quiz2 = { ask: 'a2', mode: 'quizzing', play: S => quiz(S, ids(S.c, 'k2', 'k3')) };
 SCENES.quiz3 = { ask: 'a3', mode: 'quizzing', play: S => quiz(S, ids(S.c, 'k4')) };
+SCENES.sum1 = recap('a1', ['k1', 'k5']);
+SCENES.sum2 = recap('a2', ['k2', 'k3']);
+SCENES.sum3 = recap('a3', ['k4']);
 SCENES.quiz4 = { async play(S) {
   S.put({ three: Object.keys(ASKS).map(k => ({ c: k, a: ASKS[k].name, z: ASKS[k].hint })) });
   await S.say('z0');
@@ -253,4 +256,4 @@ SCENES.quiz4 = { async play(S) {
 } };
 SCENES.end = { mode: 'quiet', play: result };
 
-module.exports = { ASKS, LINES, POINTS, BANK, PARTS, VOICE, SCENES };
+module.exports = { ASKS, OLD, BEAT, MAP, LINES, POINTS, BANK, PARTS, VOICE, SCENES };

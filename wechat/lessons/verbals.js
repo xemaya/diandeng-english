@@ -1,11 +1,28 @@
 /* 第 4 课：非谓语动词（to do 和 doing） */
 const basicLesson = require('../lib/basic');
 module.exports = basicLesson({
+  /* 开头：课本上的一大片知识点，再问一句 */
+  HOOK: '你还在死背哪个词跟 to do、哪个词跟 doing 吗？长长一张表，考试时还是拿不准。',
+  OLD: ['want to do', 'hope to do', 'decide to do', 'agree to do', 'would like to do', 'enjoy doing', 'finish doing', 'mind doing', 'practise doing', 'keep doing', 'let sb do', 'make sb do', 'have sb do', 'remember to do', 'remember doing', 'forget to do', 'forget doing', 'stop to do', 'stop doing', 'be good at doing', 'look forward to doing', 'It is … to do'],
   ASKS: {
-    a1: { name: '前面是谁' },
-    a2: { name: '做没做过' },
-    a3: { name: '管什么用' },
+    a1: { name: '前面是谁', hint: '前面的词，决定后面用什么' },
+    a2: { name: '做没做过', hint: '还没做 to do，做过了 doing' },
+    a3: { name: '管什么用', hint: '说目的，还是当一件事来说' },
   },
+  /* 新的知识地图：归哪个问题，左边、右边，对应哪几道题。小结和学习报告都照着它出 */
+  MAP: [
+    ['a1', 'want、decide、agree', 'to do', ['k1-0']],
+    ['a1', 'enjoy、keep、practise', 'doing', ['k1-1', 'k1-3']],
+    ['a1', 'let、make 加人', 'do', ['k1-2']],
+    ['a2', 'remember / forget to do', '还没做', ['k2-0']],
+    ['a2', 'remember / forget doing', '做过了', ['k2-1']],
+    ['a2', 'stop to do', '停下来去做', ['k2-2']],
+    ['a2', 'stop doing', '停下不做', ['k2-3']],
+    ['a3', '说目的', 'to do', ['k3-1']],
+    ['a3', '介词后面', 'doing', ['k3-0']],
+    ['a3', '当主语', 'doing', ['k3-2']],
+    ['a3', 'It is … for sb', 'to do', ['k3-3']],
+  ],
   find: {
     names: ['前面的词不一样', '一个还没做，一个做过了', '在句子里管的用处不一样'],
     rounds: [

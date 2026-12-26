@@ -1,11 +1,28 @@
 /* 第 2 课：被动语态 */
 const basicLesson = require('../lib/basic');
 module.exports = basicLesson({
+  /* 开头：课本上的一大片知识点，再问一句 */
+  HOOK: '你还在一张一张地背被动语态的公式表吗？时态一换公式就换，背完也不知道什么时候用。',
+  OLD: ['am / is / are done', 'was / were done', 'will be done', 'can be done', 'must be done', 'have been done', 'is being done', 'had been done', 'by', 'with', 'made of', 'made from', 'made in', 'used for', 'known as', 'take place', 'happen', 'sell well', '不规则动词表', '主动变被动', '双宾语变被动'],
   ASKS: {
-    a1: { name: '做还是被做' },
-    a2: { name: 'be 怎么变' },
-    a3: { name: '要不要说谁' },
+    a1: { name: '做还是被做', hint: '主语自己动手，还是被人做' },
+    a2: { name: 'be 怎么变', hint: '时间变了，只变 be' },
+    a3: { name: '要不要说谁', hint: '谁做的要紧，才加 by' },
   },
+  /* 新的知识地图：归哪个问题，左边、右边，对应哪几道题。小结和学习报告都照着它出 */
+  MAP: [
+    ['a1', '主语被做', 'be done', ['k1-0']],
+    ['a1', '主语自己动手', '用主动', ['k1-1']],
+    ['a1', 'happen、take place', '没有被动', ['k1-2']],
+    ['a1', '东西好卖', 'sell well', ['k1-3']],
+    ['a2', '平时、过去', 'is / was done', ['k2-0', 'k2-3']],
+    ['a2', '将来', 'will be done', ['k2-1']],
+    ['a2', 'must 后面', 'be done', ['k2-2']],
+    ['a3', '说出谁做的', 'by', ['k3-0']],
+    ['a3', '看得出原料', 'made of', ['k3-1']],
+    ['a3', '不知道是谁做的', '不加 by', ['k3-2']],
+    ['a3', 'be 后面', 'done，不用 did', ['k3-3']],
+  ],
   find: {
     names: ['动手的和挨着的换了位置', '时间不一样', '一句说了是谁做的'],
     rounds: [
